@@ -185,7 +185,8 @@
 
   /* ---------------- 4막: 모임, 소등, 달집 점화 ---------------- */
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const FIRE_COLORS = [null, '#5a1814', '#96281a', '#c9481e', '#e86b26', '#f69230', '#fcbb4d', '#ffde82', '#fff6cd'];
+  // 바깥 불길부터 안쪽 불빛까지 다섯 겹의 물감색
+  const FIRE_COLORS = [[216, 67, 31], [240, 112, 42], [249, 164, 54], [255, 212, 95], [255, 243, 189]];
   const grain = Array.from({ length: 4096 }, () => Math.random());
   let finaleTimers = [];
   let fireFrame;
@@ -199,24 +200,28 @@
       + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
   }
 
-  // 도트 한 칸을 화면 한 픽셀로 그리고 CSS로 키운다. grow는 0에서 1까지 불길 높이.
+  // 불길을 색종이처럼 겹쳐 칠한다. grow는 0에서 1까지 불길 높이.
   function drawFire(time, grow) {
     const canvas = $('#daljipFire');
     const ctx = canvas.getContext('2d');
     const w = canvas.width, h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
+    const image = ctx.createImageData(w, h);
     for (let y = 0; y < h; y++) {
       const v = (1 - y / h) / Math.max(.05, grow);
       if (v >= 1) continue;
-      const width = .82 * Math.pow(1 - v, .7) + .06;
+      const width = .80 * Math.pow(1 - v, .7) + .05;
       for (let x = 0; x < w; x++) {
         const u = Math.abs(x - w / 2 + .5) / (w / 2);
-        const n = noise(x / 6, y / 9 + time * 3.2) * .65 + noise(x / 3 + 7, y / 4 + time * 5) * .35;
-        const heat = 1.2 - v * 1.15 - (u / width) ** 2 * .62 + (n - .5) * 1.25;
-        const color = FIRE_COLORS[Math.max(0, Math.min(8, Math.floor(heat * 8)))];
-        if (color) { ctx.fillStyle = color; ctx.fillRect(x, y, 1, 1); }
+        const n = noise(x / 20, y / 30 + time * 2.6) * .75 + noise(x / 8 + 7, y / 13 + time * 4) * .25;
+        const heat = 1.12 - v * 1.1 - (u / width) ** 2 * .72 + (n - .5) * 1.05;
+        if (heat < .1) continue;
+        const color = FIRE_COLORS[Math.min(4, Math.floor((heat - .1) * 5.4))];
+        const i = (y * w + x) * 4;
+        image.data[i] = color[0]; image.data[i + 1] = color[1]; image.data[i + 2] = color[2];
+        image.data[i + 3] = Math.min(255, (heat - .1) * 6000);
       }
     }
+    ctx.putImageData(image, 0, 0);
   }
 
   function playFinale(on) {
@@ -477,13 +482,13 @@
 
   const VISUAL = {
     map: {
-      src: 'assets/minimap-route.webp',
+      src: 'assets/p-map.webp',
       alt: '체험 마당 4구역 아이소메트릭 미니맵. 입구에서 방애 마당, 불턱, 화로 마당, 불씨 우체국을 거쳐 달집으로 이어지는 한 줄 동선',
       tag: '입구에서 달집 앞까지 한 줄 동선',
       cap: '입구에서 불씨 패를 받아 방애 마당, 불턱, 화로 마당, 불씨 우체국을 거쳐 달집 점화 앞에서 마무리하는 한 줄 동선입니다. 번호를 눌러 구역을 골라 보세요.'
     },
     scene: {
-      src: 'assets/image2.png',
+      src: 'assets/p-scene.webp',
       alt: '체험 마당 4개 구역 통합 콘셉트. 화로에 감귤과 떡을 굽고 짚으로 불쏘시개를 묶는 사람들, 멀리 새별오름의 불빛은 디지털 연출이다',
       tag: '오름의 불빛은 디지털 연출입니다',
       cap: '오름의 불빛은 디지털 연출입니다. 경사면에는 실제 불을 놓지 않고, 행사장 안 화로와 달집에만 실제 불을 사용합니다.'
