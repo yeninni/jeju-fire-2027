@@ -100,7 +100,7 @@
         <li class="flow-link" aria-hidden="true"><svg viewBox="0 0 48 16"><path d="M2 8h40M36 3l6 5-6 5" fill="none" stroke="#1F2429" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
         <li class="flow-step">
           <span class="flow-n">2</span>
-          <div><b>번호가 붙은 불티 점등</b><small>No. 0248, 능선 좌표 X 64, Y 38</small></div>
+          <div><b>번호가 붙은 불티 점등</b><small>No. 0248, 능선 좌표 X 64, Y 60</small></div>
         </li>
         <li class="flow-link" aria-hidden="true"><svg viewBox="0 0 48 16"><path d="M2 8h40M36 3l6 5-6 5" fill="none" stroke="#1F2429" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
         <li class="flow-step">
@@ -137,27 +137,18 @@
       <div class="tl-ruler" id="tlRuler" aria-hidden="true"></div>
 
       <div class="stage" id="stage" data-act="3" data-weather="normal">
-        <div class="stage-sky" id="stageSky" aria-hidden="true"></div>
-        <svg class="stage-hill" id="stageHill" viewBox="0 0 640 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <img class="night-view" src="assets/saebyeol-night.png" width="1672" height="941" alt="억새 너머 새별오름 능선과 오른쪽 아래 행사장의 달집">
+        <div class="projection" aria-hidden="true">
+          <span class="lasers"></span>
+        </div>
+        <div class="stage-first" aria-hidden="true"></div>
+        <div class="stage-villages" aria-hidden="true">
+          <span class="village">봉성리<i>정월</i></span>
+          <span class="village">가시리<i>3월</i></span>
+          <span class="village">유수암리<i>초봄</i></span>
+        </div>
         <div class="stage-dots" id="stageDots" aria-hidden="true"></div>
-        <div class="stage-first" id="stageFirst" aria-hidden="true"><span class="first-core"></span></div>
-        <div class="stage-villages" id="stageVillages" aria-hidden="true">
-          <span class="village v1">봉성리<i>정월</i></span>
-          <span class="village v2">가시리<i>3월</i></span>
-          <span class="village v3">유수암리<i>초봄</i></span>
-        </div>
-        <div class="stage-daljip" id="stageDaljip" aria-hidden="true">
-          <svg viewBox="0 0 150 140">
-            <path d="M14 132 C36 92 58 58 78 30 C98 58 120 92 142 132 Z" fill="#3A342C" stroke="#8C7B66" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M40 132 C52 106 66 86 78 68 C90 86 104 106 116 132 Z" fill="#1F2429" stroke="#8C7B66" stroke-width="1.6"/>
-            <g class="daljip-flame">
-              <path d="M78 130 C66 118 62 104 70 92 C72 100 76 103 80 100 C78 86 88 76 86 60 C100 76 110 96 104 112 C100 122 92 128 84 130 Z" fill="#E88B5D"/>
-              <path d="M82 130 C76 122 76 112 82 104 C84 110 88 110 90 106 C94 114 94 122 90 130 Z" fill="#F6C56B"/>
-            </g>
-            <path d="M78 30V12" fill="none" stroke="#8C7B66" stroke-width="2.4" stroke-linecap="round"/>
-          </svg>
-          <span class="daljip-label">행사장 달집 점화</span>
-        </div>
+        <div class="daljip-glow" aria-hidden="true"></div>
         <div class="stage-tag" id="stageTag">평상시 8분</div>
         <div class="stage-live"><span class="live-dot"></span>오름 라이브 프리뷰</div>
       </div>
@@ -208,21 +199,21 @@
             <p class="scr-error" id="wishError" role="alert" hidden></p>
             <button type="button" class="btn btn-primary scr-btn" id="wishSubmit">불티 점으로 올리기</button>
             <p class="scr-memo">입력한 글은 저장하거나 전송하지 않습니다.</p>
+            <div class="queue-info" aria-live="polite">
+              <div>현재 대기 번호 <b id="queueNumber"></b></div>
+              <p id="queueNote"></p>
+            </div>
           </div>
 
           <!-- 2단계: 결과 -->
-          <div class="scr" id="scrResult" tabindex="-1" aria-live="polite" hidden>
+          <div class="scr" id="scrResult" aria-live="polite" hidden>
             <div class="scr-top"><span class="scr-pill warm">3막 「소원 불티」</span><span class="scr-step">2 / 2</span></div>
             <div class="res-head">
               <span class="res-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7.5" fill="none" stroke="#FCFBF7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <div><p class="res-k">내 불티 번호</p><h4 class="res-no" id="resNo">No. 0249</h4></div>
-            </div>
-            <div class="result-map" aria-hidden="true">
-              <svg class="stage-hill" viewBox="0 0 640 300" preserveAspectRatio="none"></svg>
-              <div class="stage-dots"></div>
+              <div><p class="res-k">내 불티 번호</p><h4 class="res-no" id="resNo" tabindex="-1">No. 0249</h4></div>
             </div>
             <div class="ticket">
-              <div class="tk-row"><span>오름 능선 좌표</span><b id="resCoord">X 64, Y 38</b></div>
+              <div class="tk-row"><span>오름 능선 좌표</span><b id="resCoord">X 64, Y 60</b></div>
               <div class="tk-row"><span>등장</span><b>3막 「소원 불티」 2분</b></div>
               <div class="tk-row"><span>합류</span><b>4막 「하나의 불」 정상 한 점</b></div>
             </div>

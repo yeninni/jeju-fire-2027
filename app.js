@@ -53,32 +53,24 @@
     visual: 'map'
   };
 
-  // 능선 높이 함수. x 0~100, y 0~100. 정상 (45, 30)
+  // 그림의 왼쪽 위를 원점으로 삼은 능선 좌표(%). 화면 크기가 바뀌어도 같은 지점을 가리킨다.
+  const ridge = [[5,66], [12,61], [19,55], [26,52], [39,53], [52,53],
+    [56,54], [61,58], [64,60], [71,65], [80,71]];
+
   function ridgeY(x) {
-    const t = x / 100;
-    const v = t <= 0.45
-      ? 0.30 + 0.65 * Math.pow((0.45 - t) / 0.45, 2)
-      : 0.30 + 0.65 * Math.pow((t - 0.45) / 0.55, 2);
-    return v * 100;
+    const i = ridge.findIndex(([right]) => right >= x);
+    if (i < 0) return ridge[ridge.length - 1][1];
+    if (i === 0) return ridge[0][1];
+    const [x1, y1] = ridge[i - 1];
+    const [x2, y2] = ridge[i];
+    return Math.round(y1 + (x - x1) * (y2 - y1) / (x2 - x1));
   }
-
-  function seededRandom(seed) {
-    let s = seed % 2147483647;
-    if (s <= 0) s += 2147483646;
-    return () => {
-      s = (s * 16807) % 2147483647;
-      return (s - 1) / 2147483646;
-    };
-  }
-
-  const SEED_X = [20, 26, 32, 37, 42, 47, 52, 57, 62, 68, 74, 80];
-  const SEEDS = SEED_X.map((x, i) => ({ x, y: +(ridgeY(x) + 1.6 + (i % 3) * 1.1).toFixed(1) }));
 
   const ACT_DESC = {
     1: '1막 「채화」 삼성혈 희망불씨가 행사장에서 오름으로 옮겨 오는 과정을, 오름 표면 위 불씨 한 점이 능선을 향해 움직이는 것으로 표현합니다.',
-    2: '2막 「방애의 지도」 제주 마을들의 옛 방애 기록을 따라 봉성리 정월, 가시리 3월, 유수암리 초봄 순으로 능선에 마을별 불씨가 하나씩 점등됩니다. 자막 없이 마을 이름만 불빛 글씨로 스쳐 갑니다.',
+    2: '2막 「방애의 지도」 제주 마을들의 옛 방애 기록을 따라 봉성리 정월, 가시리 3월, 유수암리 초봄 순으로 능선에 마을별 불씨가 하나씩 점등됩니다. 불빛 위에 마을과 시기가 짧게 떠오릅니다.',
     '2w': '2막 축약본 제주 마을들의 옛 방애 기록을 따라 봉성리 정월, 가시리 3월, 유수암리 초봄 순으로 능선에 마을별 불씨가 2분 동안 차례로 점등됩니다.',
-    3: '3막 「소원 불티」 관람객이 현장 QR로 남긴 한 줄 소원이 고유 번호와 오름 능선 좌표가 붙은 단일 불티 점으로 실시간 점등됩니다. 글자를 화면에 나열하지 않고 점의 위치와 번호로만 보여 줍니다.',
+    3: '3막 「소원 불티」 현장 QR로 소원을 남기면 능선에 불티 한 점이 켜집니다. 소원 내용은 공개하지 않고 고유 번호와 좌표만 보여 줍니다.',
     4: '4막 「하나의 불」 모든 불티가 오름 정상으로 모여 하나의 불빛이 되고, 그 불빛이 꺼지는 순간 행사장 달집이 켜지며 실제 점화로 인계됩니다.'
   };
 
@@ -107,48 +99,42 @@
   };
 
 
-  function buildStage() {
-    const svg = $('#stageHill');
-    const pts = [];
-    for (let x = 0; x <= 100; x += 2) {
-      pts.push((x / 100 * 640).toFixed(1) + ',' + (ridgeY(x) / 100 * 300).toFixed(1));
-    }
-    const front = 'M0,300 L' + pts.join(' L') + ' L640,300 Z';
-    // 원경과 등고선도 무대 좌표계를 공유한다.
-    svg.innerHTML = `
-      <path fill="#36485a" d="M0 139 Q50 108 104 133 T310 150 T520 123 Q590 82 640 110V300H0Z"/>
-      <path fill="#253744" d="M0 174 Q94 113 152 162 T446 180 Q565 92 640 151V300H0Z"/>
-      <path d="${front}" fill="#233d39" stroke="#93ad8d" stroke-width="1.6"/>
-      ${[13,31,56,88,125].map(y =>
-        `<path d="${front}" transform="translate(0 ${y})" fill="none" stroke="#537467" opacity=".5"/>`
-      ).join('')}
-      <path fill="#182c2c" d="M0 203 Q86 221 172 261 T468 260 T640 210V300H0Z"/>
-      <path fill="#152223" d="M0 254 Q132 299 364 265 T640 274V300H0Z"/>`;
-
-    $('.result-map .stage-hill').innerHTML = svg.innerHTML;
-    const sky = $('#stageSky');
-    const rnd = seededRandom(2027);
-    let stars = '';
-    for (let i = 0; i < 36; i++) {
-      stars += '<i style="left:' + (rnd() * 100).toFixed(1) + '%;top:' + (rnd() * 58).toFixed(1) + '%;opacity:' + (0.18 + rnd() * 0.5).toFixed(2) + '"></i>';
-    }
-    sky.innerHTML = stars;
-  }
-
   function pad4(n) { return String(n).padStart(4, '0'); }
 
+  // 번호가 겹치지 않게 세 구간에 하나씩만 표시한다. 입력 원문은 받지 않는다.
   function renderDots() {
     const layer = $('#stageDots');
-    let html = '';
-    SEEDS.forEach((s, i) => {
-      html += '<span class="ember seed" style="left:' + s.x + '%;top:' + s.y + '%;animation-delay:-' + (i * 0.21).toFixed(2) + 's"></span>';
+    layer.replaceChildren();
+    if (state.act < 3) return;
+
+    const mine = state.mine;
+    const points = [16, 40, 64].map((x, i) => ({ x, y: ridgeY(x), no: 246 + i }))
+      .filter(point => !mine || Math.abs(point.x - mine.x) >= 22);
+    if (mine) points.push(mine);
+    const companions = [9, 14, 20, 23, 27, 31, 34, 38, 43, 47, 51, 55, 59, 63, 68, 72, 76]
+      .filter(x => points.every(p => Math.abs(p.x - x) >= 2))
+      .map(x => ({ x, y: ridgeY(x) }));
+
+    [...points, ...companions].forEach((point, i) => {
+      const dot = document.createElement('span');
+      dot.className = 'ember';
+      dot.style.left = point.x + '%';
+      dot.style.top = point.y + '%';
+      const delay = point === mine ? 0 : ((i * 7) % 13) * 0.075;
+      dot.style.setProperty('--delay', delay + 's');
+      if (point.no && state.act === 3) {
+        dot.classList.add('numbered');
+        if (point === mine) dot.classList.add('mine');
+        const tag = document.createElement('span');
+        tag.className = 'ember-tag';
+        tag.textContent = 'No. ' + pad4(point.no);
+        const coords = document.createElement('small');
+        coords.textContent = 'X ' + point.x + ', Y ' + point.y;
+        tag.append(coords);
+        dot.append(tag);
+      }
+      layer.append(dot);
     });
-    const m = state.mine;
-    if (m && state.act >= 3) {
-      html += `<span class="ember mine" data-no="${m.no}" style="left:${m.x}%;top:${m.y}%">
-        <span class="ember-tag">No. ${pad4(m.no)}</span></span>`;
-    }
-    layer.innerHTML = html;
   }
 
   function descFor(n) {
@@ -210,6 +196,7 @@
       }
     });
     $('#wishSubmit').disabled = wind;
+    updateQueue();
     $('#wishSubmit').textContent = wind ? '강풍 시 3막 미운영' : '불티 점으로 올리기';
     $('#wishInput').disabled = wind;
     $$('.wish-chip').forEach(chip => { chip.disabled = wind; });
@@ -233,14 +220,18 @@
   const BAD_WORDS = ['시발', '씨발', 'ㅅㅂ', 'ㅆㅂ', '개새끼', '개색기', '병신', '지랄', '좆', '닥쳐', '꺼져', 'fuck', 'shit', 'bitch'];
   const CONTACT_RE = /(\d{2,4}[-\s]?\d{3,4}[-\s]?\d{4})|(@|https?:\/\/|www\.|\.com|\.kr|\.net)/i;
   const COORD_X = [64, 37, 52, 28, 71, 45, 58, 22, 76, 41, 33, 68, 49, 26, 62, 39];
-  const COORD_JIT = [0, 1, 1, 2, 0, 2, 1, 2, 0, 1, 2, 1, 0, 2, 1, 1];
+  function updateQueue() {
+    const wind = state.weather === 'wind';
+    $('#queueNumber').textContent = wind ? '접수 중단' : (13 + state.coordIdx) + '번째';
+    $('#queueNote').textContent = wind
+      ? '강풍 시에는 3막을 운영하지 않습니다.'
+      : '검수를 통과한 불티를 접수 순서대로 송출합니다.';
+  }
 
   function nextCoord() {
-    const idx = state.coordIdx % COORD_X.length;
-    const x = COORD_X[idx];
-    const y = Math.round(ridgeY(x) + COORD_JIT[idx]);
+    const x = COORD_X[state.coordIdx % COORD_X.length];
     state.coordIdx += 1;
-    return { x: x, y: y };
+    return { x, y: ridgeY(x) };
   }
 
   function showWishError(msg) {
@@ -298,10 +289,10 @@
     setAct(3);
 
     $('#scrInput').hidden = true;
-    $('.result-map .stage-dots').innerHTML = $('#stageDots').innerHTML;
+    updateQueue();
     $('#scrResult').hidden = false;
     $('#scrResult').scrollTop = 0;
-    $('#scrResult').focus({ preventScroll: true });
+    $('#resNo').focus({ preventScroll: true });
   }
 
   function resetWishForm() {
@@ -503,7 +494,6 @@
 
   /* ---------------- 초기화 ---------------- */
   function init() {
-    buildStage();
     $('#stageDots').addEventListener('animationend', event => {
       if (event.animationName === 'gather' && state.act === 4) {
         $('#stage').classList.add('ignite');
