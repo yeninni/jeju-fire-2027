@@ -829,6 +829,22 @@ blockquote { line-height:1.85; font-size:15px; margin-bottom:24px }
   .chart-head b { font-size:18px }
   .chart-head>div { flex-wrap:wrap }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .hero > .wrap, .panel-head {
+    --travel: 18px;
+    transform: translateY(calc(var(--scroll-progress, 0) * var(--travel)));
+    transition: transform .38s cubic-bezier(.22, 1, .36, 1);
+  }
+  .hero > .wrap { --travel: 26px }
+  .text-arrived { animation: text-settle .78s cubic-bezier(.22, 1, .36, 1) both }
+  @keyframes text-settle {
+    from { opacity: .42; transform: translateY(-14px) }
+    to { opacity: 1; transform: translateY(0) }
+  }
+}
+@media (max-width:700px) and (prefers-reduced-motion: no-preference) {
+  .hero > .wrap, .panel-head { --travel: 10px }
+}
 @media(prefers-reduced-motion:reduce) {
   .stage *,.stage *::before,.stage *::after { animation-delay:0s!important }
 

@@ -11,6 +11,51 @@
   /* ---------------- 탭 전환 ---------------- */
   const panels = $$('[data-panel]');
 
+  // 제목은 스크롤을 따라 조금만 이동하고 본문은 화면에 들어올 때 제자리에 안착한다.
+  function initScrollMotion() {
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    const headings = $$('.hero > .wrap, .panel-head');
+    const sections = $$('.safety h2, .safety p, .rules-head, .stat-grid, .safety-strip, .capacity, .unlock-head, .block-head, .chart-head');
+    let observer;
+    let frame;
+
+    function updateHeadings() {
+      frame = null;
+      const progress = Math.min(1, Math.max(0, window.scrollY / 240));
+      headings.forEach(el => el.style.setProperty('--scroll-progress', progress));
+    }
+
+    function onScroll() {
+      if (frame == null) frame = requestAnimationFrame(updateHeadings);
+    }
+
+    function syncMotion() {
+      if (!motion.matches) {
+        window.removeEventListener('scroll', onScroll);
+        cancelAnimationFrame(frame);
+        observer?.disconnect();
+        headings.forEach(el => el.style.removeProperty('--scroll-progress'));
+        sections.forEach(el => el.classList.remove('text-arrived'));
+        return;
+      }
+      updateHeadings();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      if (!('IntersectionObserver' in window)) return;
+      observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) entry.target.classList.add('text-arrived');
+          else if (entry.boundingClientRect.top >= window.innerHeight) {
+            entry.target.classList.remove('text-arrived');
+          }
+        }
+      });
+      sections.forEach(el => observer.observe(el));
+    }
+
+    motion.addEventListener('change', syncMotion);
+    syncMotion();
+  }
+
   function activateTab(name, opts) {
     const o = opts || {};
     if (!panels.some((p) => p.dataset.panel === name)) name = 'overview';
@@ -502,6 +547,7 @@
     initPhone();
     initP2();
     revealBars();
+    initScrollMotion();
 
     $('#weatherToggle').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-weather]');
