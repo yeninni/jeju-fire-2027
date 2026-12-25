@@ -110,6 +110,13 @@ h1 em { color:var(--terra) }
 h1 em:first-child { color:var(--mist-deep); position:relative }
 h1 em:first-child::after { content:""; position:absolute; width:.55em; height:.55em; top:-.32em; right:-.18em; background:#efa647; clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%) }
 .hero p { color:var(--ink-soft); line-height:1.8; font-size:clamp(15px,1.22vw,19px); letter-spacing:-.035em }
+.welcome { position:absolute; left:52%; bottom:2%; display:flex; align-items:center; gap:14px }
+/* 원본 PNG의 투명 여백을 제외한 캐릭터 영역 */
+.mascot { width:clamp(88px,9vw,148px); aspect-ratio:696/862; position:relative }
+.mascot img { pointer-events:none; position:absolute; width:180.17%; max-width:none; height:auto; left:-38.5%; top:-21.7% }
+.speech { position:relative; background:var(--cream); border:1px solid; padding:11px 20px; border-radius:22px; text-align:center; font-size:clamp(14px,1.1vw,17px); font-weight:700; letter-spacing:-.035em }
+.speech strong { display:block; color:#ac4620; font-weight:800 }
+.speech::before { content:""; position:absolute; left:-7px; top:54%; width:12px; height:12px; transform:rotate(45deg); border:solid; border-width:0 0 1px 1px; background:inherit }
 .proposals,.budget-grid,.stamp-col { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:28px }
 .proposals { margin-top:34px }
 .proposal { display:grid; grid-template-columns:46% 1fr; border-radius:28px; overflow:hidden; border:1px solid; text-align:left; background:var(--mist); transition:transform .3s }
@@ -788,6 +795,9 @@ blockquote { line-height:1.85; font-size:15px; margin-bottom:24px }
   .hero-art { position:static; width:100%; order:2; height:clamp(132px,39vw,224px); margin-top:14px }
   .hero-art { clip-path:url(#mobile-landscape) }
   .hero p { display:none }
+  .welcome { position:relative; inset:auto; order:3; margin-top:-50px; gap:12px }
+  .mascot { width:clamp(76px,20vw,94px) }
+  .speech { padding:7px 16px; border-radius:18px; margin-top:21px; font-size:13px }
   h1 { font-size:clamp(29px,8.6vw,42px); margin:11px 0 0 }
   .eyebrow { justify-content:center; font-size:12px; gap:9px }
   .eyebrow::after,.eyebrow::before { content:""; width:23px; height:1px; background:var(--terra) }
