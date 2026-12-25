@@ -18,13 +18,13 @@
     $$('.tab').forEach((t) => {
       const on = t.dataset.tab === name;
       t.classList.toggle('is-active', on);
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    if (o.hash !== false) {
-      try { history.replaceState(null, '', '#' + name); } catch (e) { /* file:// */ }
+    if (name !== 'p1' && $('#wishInput').value) resetWishForm();
+    if (o.hash !== false && location.hash !== '#' + name) {
+      try { history.pushState(null, '', '#' + name); } catch (e) { /* file:// */ }
     }
     if (o.scroll !== false) window.scrollTo(0, 0);
-    if (name === 'p2') revealBars();
   }
 
   document.addEventListener('click', (e) => {
@@ -46,7 +46,7 @@
   const state = {
     weather: 'normal',
     act: 3,
-    mine: [],
+    mine: null,
     coordIdx: 0,
     zone: 1,
     stamps: new Set(),
@@ -106,7 +106,6 @@
     rain: [[0, '0분'], [1, '1분'], [4, '4분'], [6, '6분'], [8, '8분']]
   };
 
-  let convergeTimer = null;
 
   function buildStage() {
     const svg = $('#stageHill');
@@ -115,16 +114,18 @@
       pts.push((x / 100 * 640).toFixed(1) + ',' + (ridgeY(x) / 100 * 300).toFixed(1));
     }
     const front = 'M0,300 L' + pts.join(' L') + ' L640,300 Z';
-    const backPts = pts.map((p) => {
-      const parts = p.split(',');
-      return (Math.min(640, Number(parts[0]) * 0.86 + 70).toFixed(1)) + ',' + (Number(parts[1]) - 30).toFixed(1);
-    });
-    const back = 'M0,300 L' + backPts.join(' L') + ' L640,300 Z';
-    svg.innerHTML =
-      '<path d="' + back + '" fill="#22302A"/>' +
-      '<path d="' + front + '" fill="#2C3C34" stroke="#516B56" stroke-width="1.6" stroke-linejoin="round"/>' +
-      '<path d="M0,300 L0,286" stroke="#516B56" stroke-width="1.6" opacity="0"/>';
+    // 원경과 등고선도 무대 좌표계를 공유한다.
+    svg.innerHTML = `
+      <path fill="#36485a" d="M0 139 Q50 108 104 133 T310 150 T520 123 Q590 82 640 110V300H0Z"/>
+      <path fill="#253744" d="M0 174 Q94 113 152 162 T446 180 Q565 92 640 151V300H0Z"/>
+      <path d="${front}" fill="#233d39" stroke="#93ad8d" stroke-width="1.6"/>
+      ${[13,31,56,88,125].map(y =>
+        `<path d="${front}" transform="translate(0 ${y})" fill="none" stroke="#537467" opacity=".5"/>`
+      ).join('')}
+      <path fill="#182c2c" d="M0 203 Q86 221 172 261 T468 260 T640 210V300H0Z"/>
+      <path fill="#152223" d="M0 254 Q132 299 364 265 T640 274V300H0Z"/>`;
 
+    $('.result-map .stage-hill').innerHTML = svg.innerHTML;
     const sky = $('#stageSky');
     const rnd = seededRandom(2027);
     let stars = '';
@@ -142,11 +143,11 @@
     SEEDS.forEach((s, i) => {
       html += '<span class="ember seed" style="left:' + s.x + '%;top:' + s.y + '%;animation-delay:-' + (i * 0.21).toFixed(2) + 's"></span>';
     });
-    state.mine.forEach((m) => {
-      const side = m.x > 66 ? ' in-tag' : '';
-      html += '<span class="ember mine' + side + '" data-no="' + m.no + '" style="left:' + m.x + '%;top:' + m.y + '%">' +
-        '<span class="ember-tag">No. ' + pad4(m.no) + '</span></span>';
-    });
+    const m = state.mine;
+    if (m && state.act >= 3) {
+      html += `<span class="ember mine" data-no="${m.no}" style="left:${m.x}%;top:${m.y}%">
+        <span class="ember-tag">No. ${pad4(m.no)}</span></span>`;
+    }
     layer.innerHTML = html;
   }
 
@@ -165,39 +166,16 @@
     state.act = n;
 
     const stage = $('#stage');
-    clearTimeout(convergeTimer);
-    stage.classList.remove('converge', 'extinguished', 'ignite');
+    stage.classList.remove('ignite');
     stage.dataset.act = String(n);
 
     renderDots();
 
-    $$('.act-card').forEach((c) => {
-      const on = Number(c.dataset.act) === n;
-      c.classList.toggle('is-active', on);
-      c.setAttribute('aria-selected', on ? 'true' : 'false');
-    });
     $$('.tl-seg').forEach((s) => {
-      s.classList.toggle('is-active', Number(s.dataset.act) === n);
+      s.setAttribute('aria-pressed', Number(s.dataset.act) === n);
     });
 
     $('#actDesc').textContent = descFor(n);
-
-    if (n === 4) {
-      requestAnimationFrame(() => {
-        const dots = $$('#stageDots .ember');
-        dots.forEach((d) => {
-          d.style.animation = 'none';
-          d.style.transition = 'left 1.25s cubic-bezier(0.4,0,0.2,1), top 1.25s cubic-bezier(0.4,0,0.2,1), opacity 0.5s ease';
-          d.style.left = '45%';
-          d.style.top = '30%';
-        });
-        stage.classList.add('converge');
-        convergeTimer = setTimeout(() => {
-          if (state.act !== 4) return;
-          stage.classList.add('extinguished', 'ignite');
-        }, 1350);
-      });
-    }
   }
 
   function setRuler(weather) {
@@ -231,17 +209,11 @@
         if (i) i.textContent = wind ? '축약 2분' : '3분';
       }
     });
-    $('#tlRest').hidden = !wind;
-
-    $$('.act-card').forEach((c) => {
-      const a = Number(c.dataset.act);
-      const off = wind && a >= 3;
-      c.disabled = off;
-      if (a === 2) {
-        const i = c.querySelector('i');
-        if (i) i.textContent = wind ? '축약 2분' : '3분';
-      }
-    });
+    $('#wishSubmit').disabled = wind;
+    $('#wishSubmit').textContent = wind ? '강풍 시 3막 미운영' : '불티 점으로 올리기';
+    $('#wishInput').disabled = wind;
+    $$('.wish-chip').forEach(chip => { chip.disabled = wind; });
+    if (wind) resetWishForm();
 
     $('#tlTotal').textContent = WX_TOTAL[weather][0];
     $('#tlTotalSub').textContent = WX_TOTAL[weather][1];
@@ -291,6 +263,7 @@
     const input = $('#wishInput');
     const raw = input.value.replace(/\s+/g, ' ').trim();
 
+    if (state.weather === 'wind') return;
     if (!raw) {
       showWishError('한 줄 소원을 먼저 적어 주세요.');
       return;
@@ -299,33 +272,36 @@
       showWishError('두 글자 이상으로 적어 주세요.');
       return;
     }
-    if (CONTACT_RE.test(raw)) {
-      showWishError('연락처나 주소, 링크는 남길 수 없어요. 소원만 한 줄로 적어 주세요.');
+    if (CONTACT_RE.test(raw.normalize('NFKC').replace(/[.\s-]+(?=\d)/g, '')) || /학교|이름|주소|[가-힣]+(?:로|길|동)\s*\d/.test(raw)) {
+      showWishError('개인정보와 링크를 빼고 소원만 적어 주세요.');
       return;
     }
-    const lower = raw.toLowerCase();
-    if (BAD_WORDS.some((w) => lower.indexOf(w) !== -1)) {
+    const lower = raw.normalize('NFKC').toLowerCase();
+    const compact = raw.toLowerCase().replace(/\s+/g, '');
+    if (BAD_WORDS.some((w) => lower.includes(w) || compact.includes(w))) {
       showWishError('쓸 수 없는 표현이 들어 있어요. 한 줄 소원을 다시 적어 주세요.');
       return;
     }
 
     clearWishError();
 
-    if (state.weather === 'wind') updateWeather('normal');
-
-    const no = 248 + state.mine.length + 1;
+    const no = 249 + state.coordIdx;
     const coord = nextCoord();
-    state.mine.push({ no: no, x: coord.x, y: coord.y, text: raw });
+    state.mine = { no, ...coord };
+    input.value = '';
+    $('#wishCount').textContent = '0';
 
     $('#resNo').textContent = 'No. ' + pad4(no);
     $('#resCoord').textContent = 'X ' + coord.x + ', Y ' + coord.y;
-    $('#resQueue').textContent = '대기 ' + (12 + state.mine.length) + '번째, 접수 순으로 송출';
+    $('#resQueue').textContent = '대기 ' + (12 + state.coordIdx) + '번째, 접수 순으로 송출';
 
     setAct(3);
 
     $('#scrInput').hidden = true;
+    $('.result-map .stage-dots').innerHTML = $('#stageDots').innerHTML;
     $('#scrResult').hidden = false;
     $('#scrResult').scrollTop = 0;
+    $('#scrResult').focus({ preventScroll: true });
   }
 
   function resetWishForm() {
@@ -345,7 +321,7 @@
       clearWishError();
     });
     input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
+      if (!e.isComposing && e.key === 'Enter') {
         e.preventDefault();
         submitWish();
       }
@@ -360,22 +336,19 @@
     });
     $('#wishSubmit').addEventListener('click', submitWish);
     $('#wishAgain').addEventListener('click', resetWishForm);
+    $('#seeStage').addEventListener('click', () => {
+      setAct(3);
+      $('#stage').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    });
   }
 
   /* ============================================================
      제안서 2: 4구역, 불씨 패, 대표 그림
      ============================================================ */
-  const ZONE_ICONS = {
-    1: '<svg viewBox="0 0 24 24"><path d="M12 3.5c1.5 3.4 5 5.2 5 9.7a5 5 0 0 1-10 0c0-2.2 1-3.7 2.2-5 .4 1.4 1.1 2.2 2.1 2.6-.3-2.8-.4-5 .7-7.3Z" fill="#E88B5D" stroke="#1F2429" stroke-width="1.6" stroke-linejoin="round"/></svg>',
-    2: '<svg viewBox="0 0 24 24"><ellipse cx="8" cy="13" rx="3.4" ry="2.6" fill="#FFFDF9" stroke="#1F2429" stroke-width="1.6"/><ellipse cx="14.5" cy="10.5" rx="3.8" ry="3" fill="#FFFDF9" stroke="#1F2429" stroke-width="1.6"/><ellipse cx="16" cy="15.5" rx="3" ry="2.2" fill="#FFFDF9" stroke="#1F2429" stroke-width="1.6"/><path d="M4.5 18.5c2.4-.8 4.8-.8 7.2 0s4.8.8 7.2 0" fill="none" stroke="#4F6B52" stroke-width="1.5" stroke-linecap="round"/></svg>',
-    3: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="11" rx="8" ry="3.6" fill="#FFFDF9" stroke="#1F2429" stroke-width="1.6"/><path d="M6 15.5l1.6 4M18 15.5l-1.6 4M9 19.5h6M8.5 11h7" fill="none" stroke="#1F2429" stroke-width="1.6" stroke-linecap="round"/><circle cx="10.5" cy="10.2" r="1" fill="#C95A2E"/><circle cx="14" cy="11.4" r="1" fill="#C95A2E"/></svg>',
-    4: '<svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2.5" fill="#FFFDF9" stroke="#1F2429" stroke-width="1.6"/><path d="M5.5 8.2l6.5 4.8 6.5-4.8" fill="none" stroke="#C95A2E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-  };
-
   const ZONES = {
     1: {
       num: '1', name: '방애 마당', sub: '불씨를 옮기는 손', rate: '시간당 120명', rateShort: '120명/시',
-      desc: '마을마다 시기가 조금씩 달랐던 방애 이야기를 마을별 패널과 구술 음성으로 듣고, 솔방울과 짚으로 불쏘시개를 직접 묶어 이름표를 답니다. 안전형 화로에서 LED 불씨로 불을 옮기는 손놀림을 체험합니다. 실제 불은 화로 안에만 소량 사용하고 안전요원을 배치합니다.',
+      desc: '마을마다 시기가 조금씩 달랐던 방애 이야기를 마을별 패널과 구술 음성으로 듣고, 솔방울과 짚으로 불쏘시개를 직접 묶어 표식를 답니다. 안전형 화로에서 LED 불씨로 불을 옮기는 손놀림을 체험합니다. 실제 불은 화로 안에만 소량 사용하고 안전요원을 배치합니다.',
       tags: ['불씨 패 스탬프 1', '체험비 무료', '안전형 화로와 안전요원'],
       wind: '안전형 화로의 실제 불을 끄고 LED 불씨로 전환합니다. 풍속이 운영 기준을 넘으면 체험을 중단하며, 기준은 주최 측 안전관리계획을 따릅니다.'
     },
@@ -418,17 +391,14 @@
     $('#zoneChips').innerHTML = [1, 2, 3, 4].map((n) => {
       const z = ZONES[n];
       return '<button type="button" class="zone-chip" data-zone="' + n + '">' +
-        '<span class="zc-ic" aria-hidden="true">' + ZONE_ICONS[n] + '</span>' +
-        '<span class="zc-t"><b>' + z.name + '</b><small>' + z.sub + '</small></span>' +
-        '<em>' + z.rateShort + '</em></button>';
+        n + ' ' + z.name + '</button>';
     }).join('');
   }
 
   function selectZone(n) {
     if (!ZONES[n]) return;
     state.zone = Number(n);
-    $$('#zoneChips .zone-chip').forEach((b) => b.classList.toggle('is-active', Number(b.dataset.zone) === state.zone));
-    $$('#pins .pin.num').forEach((p) => p.classList.toggle('is-active', Number(p.dataset.zone) === state.zone));
+    $$('[data-zone]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.zone) === state.zone));
     const z = ZONES[state.zone];
     $('#zoneDetail').innerHTML =
       '<div class="zd-main">' +
@@ -459,13 +429,13 @@
     const done = count === 3;
     $('#stampCount').textContent = count + ' / 3';
     $('#stampDone').hidden = !done;
-    $('#stampReset').hidden = !done;
+    $('#stampReset').hidden = count === 0;
     $('#stampcard').classList.toggle('complete', done);
     const unlock = $('#unlock');
     unlock.dataset.open = done ? 'true' : 'false';
-    $('#unlockTitle').textContent = done ? '완주! 방애 달력 교환 가능' : '스탬프 3개를 모으면 열려요';
+    $('#unlockTitle').textContent = done ? '달집 투입 안내' : '스탬프 3개를 모으면 열려요';
     $('#unlockSub').textContent = done
-      ? '달집 앞 교환처에서 「방애 달력」 엽서 세트로 바꾸고, 내가 묶은 불쏘시개를 달집에 넣어요.'
+      ? '불쏘시개를 달집 앞 불씨 함에 맡겨 주세요.'
       : '완주하면 방애 달력 교환과 불쏘시개 투입 안내가 열립니다.';
   }
 
@@ -488,9 +458,16 @@
   }
 
   function revealBars() {
-    $$('.bar-fill').forEach((b) => {
-      if (!b.classList.contains('in')) b.classList.add('in');
+    if (!('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          observer.unobserve(entry.target);
+        }
+      }
     });
+    $$('.bar-fill').forEach(bar => observer.observe(bar));
   }
 
   function initP2() {
@@ -527,8 +504,14 @@
   /* ---------------- 초기화 ---------------- */
   function init() {
     buildStage();
+    $('#stageDots').addEventListener('animationend', event => {
+      if (event.animationName === 'gather' && state.act === 4) {
+        $('#stage').classList.add('ignite');
+      }
+    });
     initPhone();
     initP2();
+    revealBars();
 
     $('#weatherToggle').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-weather]');
@@ -539,23 +522,18 @@
         if (!seg.disabled) setAct(Number(seg.dataset.act));
       });
     });
-    $('#actRow').addEventListener('click', (e) => {
-      const c = e.target.closest('.act-card');
-      if (c && !c.disabled) setAct(Number(c.dataset.act));
-    });
-
     updateWeather('normal');
 
     const hash = (location.hash || '').replace('#', '');
     if (hash && panels.some((p) => p.dataset.panel === hash)) {
-      activateTab(hash, { hash: false, scroll: false });
+      activateTab(hash, { hash: false });
     } else {
       activateTab('overview', { hash: false, scroll: false });
     }
 
     window.addEventListener('hashchange', () => {
       const h = (location.hash || '').replace('#', '');
-      if (h && panels.some((p) => p.dataset.panel === h)) activateTab(h, { hash: false });
+      activateTab(h || 'overview', { hash: false });
     });
   }
 
