@@ -56,7 +56,7 @@
   </div>
   <div class="wrap proposals">
     <button class="proposal" data-goto="p1">
-      <img src="assets/image1.png" alt="빛으로 밝힌 새별오름과 행사장 달집">
+      <img src="assets/card-show.webp" alt="능선에 불티 빛이 켜진 새별오름과 타오르는 행사장 달집">
       <span class="copy">
         <span class="badge">제안서 1</span>
         <strong>방애, 다시 놓는 불</strong>
@@ -65,7 +65,7 @@
       </span>
     </button>
     <button class="proposal" data-goto="p2">
-      <img src="assets/image2.png" alt="화로 곁에 모인 체험 마당">
+      <img src="assets/card-madang.webp" alt="화로에 고구마를 굽는 체험 마당과 불씨 캐릭터">
       <span class="copy">
         <span class="badge">제안서 2</span>
         <strong>불 곁에 앉는 시간</strong>
@@ -77,9 +77,24 @@
   <div class="wave safety">
     <div class="wrap">
       <h2>불을 다루는 원칙</h2>
-      <p><b>산림재난방지법 제18조</b> 애월읍 봉성리 59-8번지 및 지번경계 100m, 화기 반입 금지</p>
-      <p>오름에는 빛만 비춥니다. 행사장 안에서는 안전요원이 지키는 화로와 달집에서만 실제 불을 씁니다.</p>
-      <p>2025년에는 최대순간풍속 24.8m/s로 2~3일차 일정이 전면 취소됐습니다. 강풍 시 아트쇼는 3분으로 줄이고, 달집 점화는 취소하거나 연기합니다. 체험 마당은 모든 구역의 불을 끄고 LED로 전환합니다.</p>
+      <div class="rules3">
+        <article>
+          <img src="assets/rule-oreum.webp" alt="빛으로만 밝힌 새별오름 능선">
+          <div><span>새별오름</span><h3>빛만 비춥니다</h3>
+          <p>애월읍 봉성리 59-8번지 및 지번경계 100m는 화기 반입 금지입니다. (산림재난방지법 제18조)</p></div>
+        </article>
+        <article>
+          <img src="assets/rule-daljip.webp" alt="행사장에서 타오르는 달집">
+          <div><span>행사장</span><h3>화로와 달집에만 불</h3>
+          <p>안전요원이 지키는 화로와 달집에서만 실제 불을 씁니다.</p></div>
+        </article>
+        <article>
+          <img src="assets/rule-led.webp" alt="LED 랜턴을 켠 불턱 쉼터">
+          <div><span>강풍 시</span><h3>LED로 바꿉니다</h3>
+          <p>체험 마당의 불을 모두 끄고 LED로 전환합니다. 아트쇼는 3분으로 줄이고 달집 점화는 취소하거나 연기합니다.</p></div>
+        </article>
+      </div>
+      <p class="rules3-foot">2025년에는 최대순간풍속 24.8m/s로 2~3일차 일정이 전면 취소됐습니다.</p>
     </div>
   </div>
 </section>
@@ -137,6 +152,7 @@
       <div class="tl-ruler" id="tlRuler" aria-hidden="true"></div>
 
       <div class="stage" id="stage" data-act="3" data-weather="normal">
+        <div class="scene">
         <img class="night-view" src="assets/saebyeol-night.png" width="1672" height="941" alt="억새 너머 새별오름 능선과 오른쪽 아래 행사장의 달집">
         <div class="projection" aria-hidden="true">
           <span class="lasers"></span>
@@ -148,7 +164,12 @@
           <span class="village">유수암리<i>초봄</i></span>
         </div>
         <div class="stage-dots" id="stageDots" aria-hidden="true"></div>
+        <div class="summit" aria-hidden="true"></div>
         <div class="daljip-glow" aria-hidden="true"></div>
+        <canvas class="daljip-fire" id="daljipFire" width="44" height="60" aria-hidden="true"></canvas>
+        <img class="daljip-front" src="assets/daljip.webp" width="330" height="294" alt="">
+        </div>
+        <ol class="stage-cue" aria-hidden="true"><li>불티가 모이고</li><li>오름이 꺼지면</li><li>달집이 타오릅니다</li></ol>
         <div class="stage-tag" id="stageTag">평상시 8분</div>
         <div class="stage-live"><span class="live-dot"></span>오름 라이브 프리뷰</div>
       </div>
@@ -156,7 +177,7 @@
       <p class="stage-note" id="actDesc" aria-live="polite"></p>
 
       <div class="wx-note" id="wxNote">
-        <span class="wx-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15a4 4 0 0 1 .6-8 5.4 5.4 0 0 1 10.3 1.2A3.5 3.5 0 0 1 17 15H6Z" fill="#DCE8F0" stroke="#1F2429" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 18l-1 2.4M12 18l-1 2.4M16 18l-1 2.4" stroke="#3A5B73" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        <span class="wx-ic" aria-hidden="true"><svg class="wx-normal" viewBox="0 0 24 24"><path d="M19 14.5A7.8 7.8 0 0 1 9.5 5a7.8 7.8 0 1 0 9.5 9.5Z"/></svg><svg class="wx-wind" viewBox="0 0 24 24"><path d="M3 9h11a2.6 2.6 0 1 0-2.6-2.6M3 13h15a2.6 2.6 0 1 1-2.6 2.6M3 17h7"/></svg><svg class="wx-rain" viewBox="0 0 24 24"><path d="M6 15a4 4 0 0 1 .6-8 5.4 5.4 0 0 1 10.3 1.2A3.5 3.5 0 0 1 17 15H6ZM8 18l-1 2.4M12 18l-1 2.4M16 18l-1 2.4"/></svg></span>
         <span id="wxText">평상시에는 4막 8분 전체를 운영하고, 4막 불빛이 꺼지는 순간 행사장 달집 실제 점화로 인계합니다.</span>
       </div>
     </div>
@@ -198,7 +219,7 @@
 
             <p class="scr-error" id="wishError" role="alert" hidden></p>
             <button type="button" class="btn btn-primary scr-btn" id="wishSubmit">불티 점으로 올리기</button>
-            <p class="scr-memo">입력한 글은 저장하거나 전송하지 않습니다.</p>
+            <p class="scr-memo">시연용 화면이라 입력한 글은 저장되지 않습니다.</p>
             <div class="queue-info" aria-live="polite">
               <div>현재 대기 번호 <b id="queueNumber"></b></div>
               <p id="queueNote"></p>
@@ -209,8 +230,8 @@
           <div class="scr" id="scrResult" aria-live="polite" hidden>
             <div class="scr-top"><span class="scr-pill warm">3막 「소원 불티」</span><span class="scr-step">2 / 2</span></div>
             <div class="res-head">
-              <span class="res-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7.5" fill="none" stroke="#FCFBF7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <div><p class="res-k">내 불티 번호</p><h4 class="res-no" id="resNo" tabindex="-1">No. 0249</h4></div>
+              <img class="res-ember" src="assets/ember.webp" width="320" height="396" alt="">
+              <div><p class="res-k">불티가 접수됐어요</p><h4 class="res-no" id="resNo" tabindex="-1">No. 0249</h4></div>
             </div>
             <div class="ticket">
               <div class="tk-row"><span>오름 능선 좌표</span><b id="resCoord">X 64, Y 60</b></div>
@@ -219,7 +240,7 @@
             </div>
             <ul class="queue">
               <li><span class="q-ic">1</span><div><b>접수 순 대기열</b><small id="resQueue">대기 13번째</small></div></li>
-              <li><span class="q-ic">2</span><div><b>운영자 검수</b><small>15~30초 간격, 승인분만 송출</small></div></li>
+              <li><span class="q-ic">2</span><div><b>운영자 검수</b><small>공연 전에 검수하고 승인분만 송출</small></div></li>
               <li><span class="q-ic">3</span><div><b>테마 균등 배분</b><small>한 테마에 몰리지 않게 회차별로 배분</small></div></li>
             </ul>
             <button type="button" class="btn btn-ghost scr-btn" id="wishAgain">다른 한 줄 남기기</button>
@@ -231,7 +252,7 @@
     </aside>
   </div>
 
-  <div class="wave"><div class="wrap p1-rules">
+  <div class="wave has-ember"><img class="wave-ember" src="assets/ember.webp" width="320" height="396" alt=""><div class="wrap p1-rules">
     <div class="rules-head">
       <span class="sec-kicker">3막 「소원 불티」 운영 기준</span>
       <h3>2분 동안 144개, 접수 순서대로</h3>
@@ -240,12 +261,12 @@
       <div class="stat">
         <span class="stat-k">송출 수</span>
         <b>144개</b>
-        <p>120초 동안 10초마다 12개씩 총 12회 송출</p>
+        <p>120초 동안 10초마다 12개씩 총 12회 송출. 한 점마다 번호와 좌표가 붙습니다</p>
       </div>
       <div class="stat">
         <span class="stat-k">운영자 검수</span>
-        <b>15~30초</b>
-        <p>금칙어 자동 필터를 통과한 소원만 승인 큐에서 검수하고, 승인분만 송출</p>
+        <b>건당 15~30초</b>
+        <p>금칙어 필터를 통과한 소원만 검수합니다. 144건은 1명이 36~72분이면 끝나 공연 전에 마칩니다</p>
       </div>
       <div class="stat">
         <span class="stat-k">QR 참여 목표(추정)</span>
@@ -259,6 +280,7 @@
       </div>
     </div>
     <div class="safety-strip">
+      <div><b>144개 이후</b><span>번호를 받지 못한 승인 소원은 4막 「하나의 불」에서 번호 없는 불티로 함께 모입니다.</span></div>
       <div><b>법적 근거</b><span>산림재난방지법 제18조: 애월읍 봉성리 59-8번지 및 지번경계 100m까지 불을 피우거나 불을 가지고 들어갈 수 없습니다.</span></div>
       <div><b>장비</b><span>2026년 오름 미디어파사드와 레이저 장비를 그대로 활용하며, 신규 대형 장비는 들이지 않습니다.</span></div>
       <div><b>우천 시</b><span>레이저를 제외하고 프로젝션 단독으로 운영합니다. 레이저는 관람 구역을 향하지 않게 각도를 고정합니다.</span></div>
@@ -286,13 +308,22 @@
         <span class="visual-tag" id="visualTag">입구에서 달집 앞까지 한 줄 동선</span>
       </div>
       <div class="visual-frame" id="visualFrame" data-visual="map">
-        <img id="visualImg" src="assets/minimap.jpg" alt="체험 마당 4구역 아이소메트릭 미니맵. 입구에서 방애 마당, 불턱, 화로 마당, 불씨 우체국을 거쳐 달집으로 이어지는 한 줄 동선">
+        <img id="visualImg" src="assets/minimap-route.webp" alt="체험 마당 4구역 아이소메트릭 미니맵. 입구에서 방애 마당, 불턱, 화로 마당, 불씨 우체국을 거쳐 달집으로 이어지는 한 줄 동선">
+        <svg class="route" id="route" viewBox="0 0 1672 941" aria-hidden="true">
+          <path class="route-bg" d="M540 860C640 800 860 700 850 600C845 530 760 440 640 400M640 400C760 470 930 480 1085 425M1085 425C930 500 880 560 860 640C840 700 760 725 690 735M690 735C800 770 920 820 1040 805M1040 805C1130 820 1230 810 1310 770"/>
+          <path class="leg" d="M540 860C640 800 860 700 850 600C845 530 760 440 640 400"/>
+          <path class="leg" d="M640 400C760 470 930 480 1085 425"/>
+          <path class="leg" d="M1085 425C930 500 880 560 860 640C840 700 760 725 690 735"/>
+          <path class="leg" d="M690 735C800 770 920 820 1040 805"/>
+          <path class="leg" d="M1040 805C1130 820 1230 810 1310 770"/>
+        </svg>
         <div class="pins" id="pins">
-          <span class="pin word ent" style="left:46%;top:87%">입구</span>
+          <img class="walker" id="walker" src="assets/ember.webp" width="320" height="396" alt="">
+          <span class="pin word ent" style="left:29%;top:94%">입구</span>
           <button type="button" class="pin num" data-zone="1" style="left:27%;top:12.5%" aria-label="방애 마당 보기">1</button>
           <button type="button" class="pin num" data-zone="2" style="left:73.5%;top:13.5%" aria-label="불턱 보기">2</button>
           <button type="button" class="pin num" data-zone="3" style="left:25%;top:55%" aria-label="화로 마당 보기">3</button>
-          <button type="button" class="pin num" data-zone="4" style="left:67%;top:46.5%" aria-label="불씨 우체국 보기">4</button>
+          <button type="button" class="pin num" data-zone="4" style="left:63.5%;top:52%" aria-label="불씨 우체국 보기">4</button>
           <span class="pin word dj" style="left:84%;top:41%">달집</span>
         </div>
       </div>
@@ -346,6 +377,7 @@
           </span>
           <div><b id="unlockTitle">스탬프 3개를 모으면 열려요</b><small id="unlockSub">완주하면 방애 달력 교환과 불쏘시개 투입 안내가 열립니다.</small></div>
         </div>
+        <img class="unlock-ember" src="assets/ember.webp" width="320" height="396" alt="">
         <div class="unlock-flow">
           <div class="uf"><span class="uf-n">1</span><b>내가 묶은 불쏘시개</b><small>방애 마당에서 솔방울과 짚으로 직접 묶고 표식 달기</small></div>
           <span class="uf-arrow" aria-hidden="true">→</span>
@@ -381,8 +413,8 @@
         <article class="rec-card tone-sage">
           <div class="rec-head"><span class="rec-when">3월</span><span class="rec-area">서귀포시 표선면</span></div>
           <h3>가시리</h3>
-          <blockquote>“1977년 3월 표선면 가시리에서 자기 임야에 불을 지른 농민이 산림법 위반 혐의로 검찰에 처음으로 구속”</blockquote>
-          <p class="rec-src">제민일보 「강정효의 한라산이야기」 24. 소와 말의 방목 (2013. 3. 24.)</p>
+          <blockquote>“가시리 주민들은 공동목장에서 윤환방목과 방애 놓기, 백중제를 행했다.”</blockquote>
+          <p class="rec-src">제민일보 「제주의 마을공동목장사」 27. 가시리공동목장 (2015. 4. 20.)<br>시기: 같은 신문 「강정효의 한라산이야기」 24 (2013. 3. 24.)에 실린 1977년 3월 사례</p>
         </article>
         <article class="rec-card tone-cream">
           <div class="rec-head"><span class="rec-when">초봄</span><span class="rec-area">제주시 애월읍</span></div>

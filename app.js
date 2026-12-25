@@ -65,6 +65,7 @@
       t.classList.toggle('is-active', on);
       t.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    if (name === 'p2') walkTo(state.zone);
     if (name !== 'p1' && $('#wishInput').value) resetWishForm();
     if (o.hash !== false && location.hash !== '#' + name) {
       try { history.pushState(null, '', '#' + name); } catch (e) { /* file:// */ }
@@ -182,6 +183,72 @@
     });
   }
 
+  /* ---------------- 4막: 모임, 소등, 달집 점화 ---------------- */
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const FIRE_COLORS = [null, '#5a1814', '#96281a', '#c9481e', '#e86b26', '#f69230', '#fcbb4d', '#ffde82', '#fff6cd'];
+  const grain = Array.from({ length: 4096 }, () => Math.random());
+  let finaleTimers = [];
+  let fireFrame;
+
+  function noise(x, y) {
+    const x0 = Math.floor(x), y0 = Math.floor(y);
+    let fx = x - x0, fy = y - y0;
+    fx *= fx * (3 - 2 * fx); fy *= fy * (3 - 2 * fy);
+    const at = (a, b) => grain[(b & 63) * 64 + (a & 63)];
+    return (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy)
+      + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
+  }
+
+  // 도트 한 칸을 화면 한 픽셀로 그리고 CSS로 키운다. grow는 0에서 1까지 불길 높이.
+  function drawFire(time, grow) {
+    const canvas = $('#daljipFire');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    for (let y = 0; y < h; y++) {
+      const v = (1 - y / h) / Math.max(.05, grow);
+      if (v >= 1) continue;
+      const width = .82 * Math.pow(1 - v, .7) + .06;
+      for (let x = 0; x < w; x++) {
+        const u = Math.abs(x - w / 2 + .5) / (w / 2);
+        const n = noise(x / 6, y / 9 + time * 3.2) * .65 + noise(x / 3 + 7, y / 4 + time * 5) * .35;
+        const heat = 1.2 - v * 1.15 - (u / width) ** 2 * .62 + (n - .5) * 1.25;
+        const color = FIRE_COLORS[Math.max(0, Math.min(8, Math.floor(heat * 8)))];
+        if (color) { ctx.fillStyle = color; ctx.fillRect(x, y, 1, 1); }
+      }
+    }
+  }
+
+  function playFinale(on) {
+    finaleTimers.forEach(clearTimeout);
+    finaleTimers = [];
+    cancelAnimationFrame(fireFrame);
+    const stage = $('#stage');
+    if (!on) { delete stage.dataset.phase; return; }
+
+    const burn = () => {
+      stage.dataset.phase = 'fire';
+      if (reduced.matches) { drawFire(1, 1); return; }
+      const start = performance.now();
+      let last = 0;
+      const tick = now => {
+        fireFrame = requestAnimationFrame(tick);
+        if (now - last < 80 || $('#p1').hidden) return;
+        last = now;
+        const t = (now - start) / 1000;
+        drawFire(t, Math.min(1, .15 + t / 1.6));
+      };
+      fireFrame = requestAnimationFrame(tick);
+    };
+    if (reduced.matches) { burn(); return; }
+    stage.dataset.phase = 'gather';
+    finaleTimers = [
+      setTimeout(() => { stage.dataset.phase = 'one'; }, 1500),
+      setTimeout(() => { stage.dataset.phase = 'dark'; }, 3000),
+      setTimeout(burn, 4000)
+    ];
+  }
+
   function descFor(n) {
     if (n === 2 && state.weather === 'wind') return ACT_DESC['2w'];
     return ACT_DESC[n];
@@ -197,10 +264,10 @@
     state.act = n;
 
     const stage = $('#stage');
-    stage.classList.remove('ignite');
     stage.dataset.act = String(n);
 
     renderDots();
+    playFinale(n === 4);
 
     $$('.tl-seg').forEach((s) => {
       s.setAttribute('aria-pressed', Number(s.dataset.act) === n);
@@ -384,7 +451,7 @@
   const ZONES = {
     1: {
       num: '1', name: '방애 마당', sub: '불씨를 옮기는 손', rate: '시간당 120명', rateShort: '120명/시',
-      desc: '마을마다 시기가 조금씩 달랐던 방애 이야기를 마을별 패널과 구술 음성으로 듣고, 솔방울과 짚으로 불쏘시개를 직접 묶어 표식를 답니다. 안전형 화로에서 LED 불씨로 불을 옮기는 손놀림을 체험합니다. 실제 불은 화로 안에만 소량 사용하고 안전요원을 배치합니다.',
+      desc: '마을마다 시기가 조금씩 달랐던 방애 이야기를 마을별 패널과 구술 음성으로 듣고, 솔방울과 짚으로 불쏘시개를 직접 묶어 표식을 답니다. 안전형 화로에서 LED 불씨로 불을 옮기는 손놀림을 체험합니다. 실제 불은 화로 안에만 소량 사용하고 안전요원을 배치합니다.',
       tags: ['불씨 패 스탬프 1', '체험비 무료', '안전형 화로와 안전요원'],
       wind: '안전형 화로의 실제 불을 끄고 LED 불씨로 전환합니다. 풍속이 운영 기준을 넘으면 체험을 중단하며, 기준은 주최 측 안전관리계획을 따릅니다.'
     },
@@ -410,7 +477,7 @@
 
   const VISUAL = {
     map: {
-      src: 'assets/minimap.jpg',
+      src: 'assets/minimap-route.webp',
       alt: '체험 마당 4구역 아이소메트릭 미니맵. 입구에서 방애 마당, 불턱, 화로 마당, 불씨 우체국을 거쳐 달집으로 이어지는 한 줄 동선',
       tag: '입구에서 달집 앞까지 한 줄 동선',
       cap: '입구에서 불씨 패를 받아 방애 마당, 불턱, 화로 마당, 불씨 우체국을 거쳐 달집 점화 앞에서 마무리하는 한 줄 동선입니다. 번호를 눌러 구역을 골라 보세요.'
@@ -422,6 +489,40 @@
       cap: '오름의 불빛은 디지털 연출입니다. 경사면에는 실제 불을 놓지 않고, 행사장 안 화로와 달집에만 실제 불을 사용합니다.'
     }
   };
+
+  /* 불씨 캐릭터가 점선을 따라 고른 구역까지 걸어간다. at 0은 입구, 1~4는 구역. */
+  let walkFrame;
+  let walkerAt = 0;
+
+  function placeWalker(at) {
+    const legs = $$('#route .leg');
+    const i = Math.min(legs.length - 1, Math.floor(at));
+    const point = legs[i].getPointAtLength(legs[i].getTotalLength() * (at - i));
+    const walker = $('#walker');
+    walker.style.left = point.x / 16.72 + '%';
+    walker.style.top = point.y / 9.41 + '%';
+    legs.forEach((leg, n) => leg.classList.toggle('done', n < Math.round(at)));
+    walkerAt = at;
+  }
+
+  function walkTo(target) {
+    cancelAnimationFrame(walkFrame);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { placeWalker(target); return; }
+    const from = walkerAt;
+    const time = Math.min(2200, 900 * Math.abs(target - from));
+    if (!time) { placeWalker(target); return; }
+    const walker = $('#walker');
+    walker.classList.add('walking');
+    let start;
+    const step = now => {
+      start ??= now;
+      const p = Math.min(1, (now - start) / time);
+      placeWalker(from + (target - from) * p);
+      if (p < 1) walkFrame = requestAnimationFrame(step);
+      else walker.classList.remove('walking');
+    };
+    walkFrame = requestAnimationFrame(step);
+  }
 
   function renderZoneChips() {
     $('#zoneChips').innerHTML = [1, 2, 3, 4].map((n) => {
@@ -435,6 +536,7 @@
     if (!ZONES[n]) return;
     state.zone = Number(n);
     $$('[data-zone]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.zone) === state.zone));
+    if (!$('#p2').hidden) walkTo(state.zone);
     const z = ZONES[state.zone];
     $('#zoneDetail').innerHTML =
       '<div class="zd-main">' +
@@ -539,11 +641,6 @@
 
   /* ---------------- 초기화 ---------------- */
   function init() {
-    $('#stageDots').addEventListener('animationend', event => {
-      if (event.animationName === 'gather' && state.act === 4) {
-        $('#stage').classList.add('ignite');
-      }
-    });
     initPhone();
     initP2();
     revealBars();
