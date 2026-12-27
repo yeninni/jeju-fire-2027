@@ -65,14 +65,37 @@ h1 { font-size:clamp(33px,4.6vw,62px); font-weight:900; line-height:1.3; letter-
 .post { display:grid; perspective:1100px; text-align:left } .face { grid-area:1/1; display:flex; flex-direction:column; min-height:290px; padding:12px 12px 18px; border-radius:10px; background:#fff; backface-visibility:hidden; -webkit-backface-visibility:hidden; transition:transform .6s } .crop { overflow:hidden; border-radius:6px; margin-bottom:auto; padding:0!important } .crop img { width:100%; scale:1.09 } .face i { margin-top:16px; color:var(--red); font-weight:800; font-size:15px } .face b { font-size:20px; font-weight:800; letter-spacing:-.05em } .face>:not(img) { padding-inline:6px }
 .back { transform:rotateY(180deg); gap:10px; padding:20px 16px; font-size:15px; line-height:1.7; font-weight:500 } .back small { margin-top:auto; font-size:12.5px; line-height:1.6; color:var(--soft) } .post[aria-pressed=true] .face { transform:rotateY(-180deg) } .post[aria-pressed=true] .back { transform:none }
 
+/* 스크롤에 맞춰 움직이는 첫 화면 */
+.hero { overflow:clip } .hero-acts { display:flex; flex-wrap:wrap; gap:10px; margin-top:26px } .btn.white { background:#fffdf6; color:var(--ink) } .btn.white:hover { background:#fff0c9 } .btn.gold { background:var(--ochre); color:#3b2608 } .btn.gold:hover { background:#ffc566 }
+.words { padding-block:clamp(120px,22vh,230px); max-width:900px } .words p { font-size:clamp(28px,4.4vw,56px); font-weight:800; line-height:1.5; letter-spacing:-.06em }
+.tale { position:relative; height:520vh } .hold { position:sticky; top:0; height:100vh; height:100svh; overflow:hidden }
+.night .hold { background:#1b3569 } .cam { position:absolute; left:0; bottom:0; width:max(100vw,177.8vh); width:max(100vw,177.8svh); aspect-ratio:16/9; container-type:inline-size; transform-origin:60% 60%; will-change:transform } .cam img { position:absolute; inset:0; width:100%; height:100% }
+.cam .lit { -webkit-mask:linear-gradient(90deg,#000 calc(var(--lit,0%) - 9%),transparent var(--lit,0%)); mask:linear-gradient(90deg,#000 calc(var(--lit,0%) - 9%),transparent var(--lit,0%)) } .cam .all { opacity:0; -webkit-mask:linear-gradient(90deg,#000 calc(var(--all,0%) - 9%),transparent var(--all,0%)); mask:linear-gradient(90deg,#000 calc(var(--all,0%) - 9%),transparent var(--all,0%)) }
+.cam .village:nth-of-type(1) { left:49%; top:52% } .cam .village:nth-of-type(2) { left:67%; top:46% } .cam .village:nth-of-type(3) { left:85%; top:54% }
+.lines { position:relative } .lines p { white-space:nowrap; font-size:clamp(31px,4.1vw,56px); font-weight:800; line-height:1.36; letter-spacing:-.065em } .lines p + p { position:absolute; inset:0 0 auto; opacity:0 }
+.night .lines { position:absolute; z-index:2; left:max(5.5%,calc(50% - 560px)); top:31%; color:#fff6dd } .night .btn { position:absolute; z-index:3; left:50%; bottom:max(7vh,44px); translate:-50% 0; visibility:hidden; opacity:0 }
+.day { margin-top:clamp(70px,12vh,130px) } .day .hold { display:grid; align-items:center; padding-top:58px } .day .wrap { display:grid; grid-template-columns:1.5fr 1fr; gap:56px; align-items:center } .day .lines p { font-size:clamp(28px,3.5vw,46px) }
+.seals { list-style:none; padding:0; display:flex; gap:12px; margin:34px 0 30px } .seals li { display:grid; place-items:center; width:88px; height:88px; border-radius:50%; border:5px double var(--red); color:var(--red); font-size:15px; font-weight:800; rotate:-9deg; opacity:0; scale:1.7; transition:opacity .18s,scale .3s cubic-bezier(.3,1.4,.6,1); filter:url(#ink) } .seals li:nth-child(2) { border-color:#2d6d9c; color:#2d6d9c; rotate:6deg } .seals li.on { opacity:1; scale:1 }
+.doors-head { padding-top:clamp(60px,10vh,110px) } .doors { padding-top:30px }
+.up { opacity:0; transform:translateY(44px); transition:opacity .8s,transform .9s cubic-bezier(.2,.75,.25,1) } .up.in { opacity:1; transform:none } .door + .door { transition-delay:.12s }
+.head,.step { animation:float .6s cubic-bezier(.2,.75,.25,1) backwards } .step { animation-delay:.08s } @keyframes float { from { opacity:0; transform:translateY(24px) } }
+/* 움직임을 줄인 기기에서는 완성된 장면만 보여 준다 */
+.calm .tale { height:auto } .calm .hold { position:relative } .calm .day .hold { height:auto; padding-block:40px } .calm .cam .all { opacity:1; -webkit-mask:none; mask:none } .calm .cam { left:auto; right:0 } .calm .night .lines p:not(:last-child),.calm .day .lines p:not(:last-child) { display:none } .calm .lines p { position:static; opacity:1 } .calm .night .btn { visibility:visible; opacity:1 } .calm .seals li { opacity:1; scale:1 }
+
 footer { background:#edeee0; color:var(--soft); font-size:15px } footer .wrap { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 30px; padding-block:26px }
 
+@media(max-aspect-ratio:1/1) {
+  .cam { width:max(100vw,156.5vh); width:max(100vw,156.5svh); -webkit-mask:linear-gradient(transparent,#000 13%); mask:linear-gradient(transparent,#000 13%) }
+  .night .lines { left:0; right:0; top:max(84px,11vh); text-align:center }
+}
 @media(max-width:860px) {
+  .day .hold { padding-top:58px } .day .wrap { grid-template-columns:100%; gap:26px } .day .talk { text-align:center } .seals { justify-content:center; margin:22px 0 20px }
   .two { grid-template-columns:100%; gap:24px } .cards { grid-template-columns:1fr 1fr; gap:14px } .doors { gap:20px }
 }
 @media(max-width:620px) {
   body { font-size:16px } .top .wrap { min-height:58px } .brand { font-size:0; gap:0 } nav { gap:22px }
-  .hero { min-height:530px; padding-top:34px; text-align:center; background-position:71% 100%; background-size:auto 100% } h1 { font-size:clamp(29px,8.7vw,42px) } .welcome { left:5%; bottom:6% } .speech { font-size:15px; padding:9px 17px }
+  .hero { min-height:600px; padding-top:34px; text-align:center; background-position:71% 100%; background-size:auto 100% } h1 { font-size:clamp(29px,8.7vw,42px) } .welcome { left:5%; bottom:6% } .speech { font-size:15px; padding:9px 17px }
+  .hero-acts { justify-content:center; margin-top:20px } .hero-acts .btn { padding:11px 20px; font-size:16px } .seals li { width:78px; height:78px; font-size:14px }
   .doors { grid-template-columns:100%; gap:40px; padding-block:34px 54px } .door h2 { font-size:25px; margin-top:15px } .door .btn { display:block }
   .head { padding:26px 0 18px } .steps { gap:20px; justify-content:space-between } .steps button { font-size:15px; gap:6px } .steps i { width:24px; height:24px; font-size:13px }
   h3 { font-size:23px } .tag { font-size:12.5px; padding:4px 8px } .pin { width:34px; height:34px; font-size:15px } .walker { width:12% }

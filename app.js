@@ -200,9 +200,103 @@
     ['초봄', '유수암리', '“소를 올리기 전, 목장에 눈이 녹아 없어지고 건조하며 바람이 없는 날 하루를 잡아 조합원들이 공동으로 진행”', '제민일보 「제주의 마을공동목장사」 3 (2014. 3. 17.)']
   ];
 
+  /* ---------------- 스크롤에 맞춰 움직이는 첫 화면 ---------------- */
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const span = (p, a, b) => clamp((p - a) / (b - a));
+  const words = $('#words p');
+  words.innerHTML = words.textContent.split(' ').map(w => '<span>' + w + '</span>').join(' ');
+  const wordSpans = $$('span', words);
+  const night = $('#night'), day = $('#day'), cam = $('.cam', night);
+  const nightLines = $$('.lines p', night), dayLines = $$('.lines p', day), seals = $$('.seals li');
+  const villages = $$('.village', night);
+  const VIEW = [[.2, .15], [.5, .56], [.55, .5], [.7, .84], [.76, .84], [.92, .6]];
+  let track;
+
+  /* 문장은 아래에서 떠올라 위로 사라진다. 마지막 문장은 남는다 */
+  function speak(lines, cuts, p) {
+    lines.forEach((el, i) => {
+      const enter = i ? span(p, cuts[i], cuts[i] + .05) : 1;
+      const leave = i < lines.length - 1 ? span(p, cuts[i + 1] - .05, cuts[i + 1]) : 0;
+      el.style.opacity = enter * (1 - leave);
+      el.style.transform = 'translateY(' + ((1 - enter) * 34 - leave * 34) + 'px)';
+    });
+  }
+  const progress = el => {
+    const r = el.getBoundingClientRect();
+    return clamp(-r.top / (r.height - innerHeight));
+  };
+
+  function paintStory() {
+    const hero = $('.hero'), y = clamp(scrollY / hero.offsetHeight);
+    $('.hero .wrap').style.transform = 'translateY(' + y * 90 + 'px)';
+    $('.hero .wrap').style.opacity = 1 - y * 1.5;
+    hero.style.backgroundPositionY = 100 - y * 22 + '%';
+
+    const wr = words.getBoundingClientRect();
+    const wp = span(innerHeight * .86 - wr.top, 0, innerHeight * .5 + wr.height * .4);
+    wordSpans.forEach((s, i) => { s.style.opacity = .16 + .84 * clamp(wp * (wordSpans.length + 2) - i); });
+
+    const n = progress(night);
+    speak(nightLines, [0, .16, .5, .74], n);
+    const path = span(n, .17, .5);
+    cam.style.setProperty('--lit', path * 86 + '%');
+    cam.style.setProperty('--all', 34 + span(n, .74, .93) * 74 + '%');
+    $('.all', cam).style.opacity = n > .74 ? 1 : 0;
+    const room = cam.offsetWidth - innerWidth;
+    /* 카메라: 연등을 따라가다가 마을을 차례로 보고, 능선 전체로 물러난다 */
+    let c = VIEW[0][1];
+    for (let i = 1; i < VIEW.length; i++) c += (VIEW[i][1] - VIEW[i - 1][1]) * span(n, VIEW[i - 1][0], VIEW[i][0]);
+    cam.style.transform = 'translateX(' + -clamp(c * cam.offsetWidth - innerWidth / 2, 0, room) + 'px)';
+    villages.forEach((v, i) => {
+      const o = span(n, .53 + i * .045, .57 + i * .045) * (1 - span(n, .74, .8));
+      v.style.opacity = o;
+      v.style.transform = 'translateY(' + (1 - o) * 14 + 'px)';
+    });
+    const nb = $('.btn', night), no = span(n, .92, .97);
+    nb.style.opacity = no;
+    nb.style.visibility = no ? 'visible' : 'hidden';
+
+    const d = progress(day);
+    if (!track) {
+      const paths = $$('#road3 path'), lens = paths.map(p => p.getTotalLength());
+      let sum = 0;
+      track = { paths, lens, ends: [0].concat(lens.map(l => (sum += l))) };
+    }
+    speak(dayLines, [0, .2, .4, .6, .8], d);
+    /* 구역마다 잠깐 멈췄다가 다음 구역으로 걷는다 */
+    let at = 0;
+    for (let i = 0; i < 5; i++) {
+      const s = i * .2 + .08;
+      at += (track.ends[i + 1] - track.ends[i]) * (i < 4 ? span(d, s, s + .11) : span(d, .86, .97));
+    }
+    let k = 0, rest = at;
+    while (k < track.paths.length - 1 && rest > track.lens[k]) rest -= track.lens[k++];
+    const pt = track.paths[k].getPointAtLength(rest), w3 = $('#walker3');
+    w3.style.left = pt.x / 21 + '%';
+    w3.style.top = pt.y / 11.86 + '%';
+    w3.style.transform = 'translateY(' + -Math.abs(Math.sin(at / 26)) * 9 + '%)';
+    seals.forEach((s, i) => s.classList.toggle('on', d > .2 * (i + 1) + .04));
+  }
+
+  let queued = false;
+  const onScroll = () => {
+    if (queued || calm || $('#overview').hidden) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; if (!$('#overview').hidden) paintStory(); });
+  };
+  if (calm) document.documentElement.classList.add('calm');
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+
+  const watcher = 'IntersectionObserver' in window && !calm
+    ? new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); watcher.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' })
+    : null;
+  $$('.up').forEach(el => watcher ? watcher.observe(el) : el.classList.add('in'));
+
   /* ---------------- 화면 전환 ---------------- */
   function route() {
-    const name = ['p1', 'p2'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
+    const [to, step] = location.hash.slice(1).split('-');
+    const name = ['p1', 'p2'].includes(to) ? to : 'overview';
     $$('.panel').forEach(p => { p.hidden = p.id !== name; });
     $$('[data-nav]').forEach(a => {
       if (a.dataset.nav === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -222,7 +316,9 @@
       });
       goZone(1);
     }
+    if (name === 'p1') setStep(Number(step) || 1);
     scrollTo(0, 0);
+    onScroll();
   }
 
   $('#walkCard').addEventListener('click', e => {
