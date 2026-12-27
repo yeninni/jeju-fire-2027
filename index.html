@@ -3,432 +3,152 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="2027 제주들불축제 아이디어 공모 제안서 1 「들불 연등길」과 제안서 2 「불 곁에 앉는 시간」의 인터랙티브 프로토타입">
-<title>2027 제주들불축제 아이디어 공모 프로토타입</title>
+<meta name="description" content="2027 제주들불축제 아이디어 공모 체험 페이지. 연등길을 걷고, 불씨 패에 도장을 모아 보세요.">
+<title>2027 제주들불축제, 미리 걸어 보기</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="fonts/g.css?v=20261227a">
-<link rel="stylesheet" href="styles.css?v=20261227a">
+<link rel="stylesheet" href="fonts/g.css?v=20261227b">
+<link rel="stylesheet" href="styles.css?v=20261227b">
 </head>
 <body>
-
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
-  <filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".28" numOctaves="3" seed="9"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3 0 0 0 2.5" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>
+  <filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".28" numOctaves="3" seed="9"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 0 0 0 2.5" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
 </svg>
 
-<header class="topbar">
-  <div class="wrap topbar-in">
-    <a class="brand" href="#overview" data-tab="overview">
-      <img src="assets/mascot.webp" width="33" height="42" alt="">
-      2027 제주들불축제
-    </a>
-    <nav class="tabs" aria-label="제안서 전환">
-      <button class="tab is-active" data-tab="overview">
-        개요
-      </button>
-      <button class="tab" data-tab="p1">
-        제안서 1
-      </button>
-      <button class="tab" data-tab="p2">
-        제안서 2
-      </button>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#overview"><img src="assets/mascot.webp" width="28" height="36" alt="">2027 제주들불축제</a>
+    <nav aria-label="체험 선택">
+      <a href="#overview" data-nav="overview">처음</a>
+      <a href="#p1" data-nav="p1">연등길</a>
+      <a href="#p2" data-nav="p2">불씨 패</a>
     </nav>
   </div>
 </header>
 
 <main>
-<section class="panel" id="overview" data-panel="overview">
+<section class="panel" id="overview">
   <div class="hero">
-    <div class="hero-art" aria-hidden="true"></div>
     <div class="wrap">
-      <div class="eyebrow">2027 제주들불축제 아이디어 공모</div>
       <h1>새별오름에는 <em>빛</em>을,<br>행사장 달집에만 <em>불</em>을</h1>
-      <p>낮에 걷는 연등길과 불 곁에 앉는 체험 마당.<br>제주의 들불을 만나는 두 가지 제안입니다.</p>
+      <p>연등길을 걷고, 불씨 패에 도장을 모아 보세요.</p>
     </div>
     <div class="welcome">
-      <div class="mascot">
-        <img src="assets/mascot.webp" width="446" height="566" alt="파란 베레모를 쓰고 귤 가방을 멘 채 손을 흔드는 불씨 캐릭터">
-      </div>
-      <div class="speech"><strong>혼저 옵서예!</strong> 어디부터 가 볼까요?</div>
+      <img src="assets/mascot.webp" width="446" height="566" alt="파란 베레모를 쓰고 귤 가방을 멘 채 손을 흔드는 불씨 캐릭터">
+      <div class="speech"><b>혼저 옵서예!</b>어디부터 가 볼까요?</div>
     </div>
   </div>
-  <div class="wrap proposals">
-    <button class="proposal" data-goto="p1">
-      <img src="assets/st3.webp" alt="밤하늘 아래 연등길과 새별오름 능선이 함께 켜진 모습">
-      <span class="copy">
-        <span class="badge">제안서 1</span>
-        <strong>들불 연등길</strong>
-        <span>세 마을을 지나는 120m 연등길과<br>오름까지 번지는 6분의 빛</span>
-        <span class="go">제안서 보기 <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span>
-      </span>
-    </button>
-    <button class="proposal" data-goto="p2">
-      <img src="assets/yard.webp" alt="돌담 불턱에 둘러앉은 사람들과 불쏘시개 부스, 화로가 있는 저녁 체험 마당">
-      <span class="copy">
-        <span class="badge">제안서 2</span>
-        <strong>불 곁에 앉는 시간</strong>
-        <span>입구에서 달집까지 35분 코스와<br>마을 기록을 담은 방애 달력</span>
-        <span class="go">제안서 보기 <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span>
-      </span>
-    </button>
-  </div>
-  <div class="wave safety">
-    <div class="wrap">
-      <h2>불을 다루는 원칙</h2>
-      <div class="rules3">
-        <article>
-          <img src="assets/walk.webp" alt="낮에 연등길을 걷는 사람들과 새별오름">
-          <div><span>새별오름</span><h3>빛만 켜는 오름</h3>
-          <p>애월읍 봉성리 59-8번지 및 지번경계부터 100m까지는 불을 피우거나 가지고 들어갈 수 없습니다. (산림재난방지법 제18조)</p></div>
-        </article>
-        <article>
-          <img src="assets/zone3.webp" alt="안전망을 두른 화로에 귤과 고구마를 굽는 모습">
-          <div><span>행사장</span><h3>화로와 달집에만 쓰는 불</h3>
-          <p>안전요원이 지키는 화로와 저녁 달집에서만 실제 불을 씁니다.</p></div>
-        </article>
-        <article>
-          <img src="assets/zone2.webp" alt="LED 화로를 켠 돌담 불턱">
-          <div><span>강풍 시</span><h3>미리 정한 멈춤 기준</h3>
-          <p>연등길은 입장을 막고 꼬리표를 거둡니다. 체험 마당은 화로 불을 끄고 LED로 바꿉니다.</p></div>
-        </article>
-      </div>
-      <p class="rules3-foot">2025년에는 최대순간풍속 24.8m/s로 2~3일차 일정이 전면 취소됐습니다.</p>
-    </div>
+  <div class="wrap doors">
+    <a class="door" href="#p1">
+      <img src="assets/st3.webp" width="1600" height="900" alt="연등길과 새별오름 능선이 함께 켜진 밤">
+      <h2>연등길 걸어 보기</h2>
+      <p>세 마을을 지나 소원을 걸고, 6분 점등을 켭니다.</p>
+      <span class="btn">출발하기</span>
+    </a>
+    <a class="door" href="#p2">
+      <img src="assets/yard.webp" width="1600" height="701" alt="돌담 불턱에 사람들이 둘러앉은 저녁 체험 마당">
+      <h2>불씨 패 모으기</h2>
+      <p>네 구역을 돌며 도장을 찍고, 방애 달력을 받습니다.</p>
+      <span class="btn">불씨 패 받기</span>
+    </a>
   </div>
 </section>
 
-<section class="panel" id="p1" data-panel="p1" hidden>
-  <div class="p1-band">
-    <div class="wrap">
-      <div class="panel-head">
-        <div class="panel-kicker"><span class="pk-no">제안서 1</span><span class="pk-tag">미디어아트 연출(안)</span></div>
-        <h2 class="panel-title">들불 연등길</h2>
-        <p class="panel-sub">오름 아래 연등 300개를 켜고, 길을 따라 번진 빛이 새별오름 능선까지 올라갑니다.</p>
+<section class="panel" id="p1" hidden>
+  <div class="wrap">
+    <div class="head"><h2>연등길 걸어 보기</h2>
+      <div class="steps" role="group" aria-label="연등길 순서">
+        <button type="button" data-step="1"><i>1</i>세 마을 걷기</button>
+        <button type="button" data-step="2"><i>2</i>소원 걸기</button>
+        <button type="button" data-step="3"><i>3</i>6분 점등</button>
       </div>
-      <ol class="flowbar">
-        <li class="flow-step"><span class="flow-n">1</span><div><b>낮의 산책</b><small>연등 300개가 선 120m 길</small></div></li>
-        <li class="flow-link" aria-hidden="true"><svg viewBox="0 0 48 16"><path d="M2 8h40M36 3l6 5-6 5" fill="none" stroke="#143F49" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
-        <li class="flow-step"><span class="flow-n">2</span><div><b>소원 걸기</b><small>한지 꼬리표에 적는 한 줄</small></div></li>
-        <li class="flow-link" aria-hidden="true"><svg viewBox="0 0 48 16"><path d="M2 8h40M36 3l6 5-6 5" fill="none" stroke="#143F49" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
-        <li class="flow-step"><span class="flow-n">3</span><div><b>저녁 점등</b><small>길에서 오름으로 번지는 6분</small></div></li>
-      </ol>
     </div>
-  </div>
 
-  <div class="wrap path-block">
-    <div class="path-map" id="pathMap">
-      <img src="assets/path-map.webp" width="1500" height="865" alt="새별오름 아래로 굽어 오르는 연등길. 길가에 세 마을 안내판과 소원 꼬리표 거치대, 사진 찍는 자리가 있다">
-      <button type="button" class="spot" data-spot="bong" style="left:14%;top:61%">봉성리<small>정월, 40m</small></button>
-      <button type="button" class="spot" data-spot="gasi" style="left:40.5%;top:46.5%">가시리<small>3월, 40m</small></button>
-      <button type="button" class="spot" data-spot="yusu" style="left:60.5%;top:45.5%">유수암리<small>초봄, 40m</small></button>
-      <button type="button" class="spot" data-spot="rack" style="left:79%;top:76.5%">꼬리표 거치대<small>소원 걸기</small></button>
-      <button type="button" class="spot" data-spot="photo" style="left:86%;top:53%">사진 자리<small>길 끝</small></button>
+    <div class="step two" data-view="1">
+      <div class="pic map"><div class="zoom">
+        <img src="assets/path-map.webp" width="1500" height="865" alt="새별오름 아래로 굽어 오르는 연등길">
+        <svg class="road" id="road1" viewBox="0 0 1700 980" aria-hidden="true"><path d="M60 890C92 888 182 895 250 880C318 865 402 829 470 800C538 771 592 725 660 705C728 685 808 687 880 680C952 673 1033 678 1090 665C1147 652 1201 622 1220 600C1239 578 1208 546 1205 535"/></svg>
+        <button type="button" class="tag" data-stop="1" style="left:14.5%;top:61%">봉성리</button>
+        <button type="button" class="tag" data-stop="2" style="left:40.5%;top:47%">가시리</button>
+        <button type="button" class="tag" data-stop="3" style="left:60.5%;top:46%">유수암리</button>
+        <img class="walker" id="walker1" src="assets/mascot.webp" width="446" height="566" alt="">
+      </div></div>
+      <div class="side" id="walkCard" aria-live="polite"></div>
     </div>
-    <div class="path-side">
-      <span class="sec-kicker">세 마을을 지나는 120m</span>
-      <div class="spot-detail" id="spotDetail" aria-live="polite"></div>
-      <p class="path-note">그림 속 이름을 눌러 보세요. 길 폭은 3m 이상이고 휠체어와 유아차도 다닐 수 있게 평평한 곳에 냅니다.</p>
-    </div>
-  </div>
 
-  <div class="wrap p1-grid">
-    <div class="tl-card">
-      <div class="tl-head">
-        <h3>길에서 오름으로 번지는 6분의 빛</h3>
-        <button type="button" class="play-btn" id="playShow">이어 보기</button>
+    <div class="step two" data-view="2" hidden>
+      <div class="pic rack" id="rack"><img src="assets/rack.webp" width="1000" height="900" alt="해 질 녘 들판에 선 꼬리표 거치대"><ul id="rackTags"></ul></div>
+      <div class="side">
+        <h3>한 줄 소원 걸기</h3>
+        <p>현장에서는 앱 없이 한지 꼬리표에 직접 적습니다. 여기서 한 장 걸어 보세요.</p>
+        <label class="field" for="wishInput"><span>소원</span><input id="wishInput" type="text" maxlength="20" placeholder="가족 모두 건강하게" autocomplete="off" enterkeyhint="done"><small><span id="wishCount">0</span> / 20</small></label>
+        <div class="ideas" aria-label="예시 문구"><button type="button">가족 모두 건강하게</button><button type="button">올 한 해 평안하게</button><button type="button">새 일에 도전 성공</button></div>
+        <p class="error" id="wishError" role="alert" hidden></p>
+        <div class="acts"><button type="button" class="btn" id="wishSubmit">거치대에 걸기</button><button type="button" class="btn line" data-go="3">점등 보러 가기</button></div>
+        <p class="memo" id="wishMemo" aria-live="polite">적은 글은 저장되지 않습니다.</p>
       </div>
-      <div class="tl-track" id="tlTrack" aria-label="연출 타임라인">
-        <button type="button" class="tl-seg s1" data-act="1"><span>1막</span><b>연등길</b><i>2분</i></button>
-        <button type="button" class="tl-seg s2" data-act="2"><span>2막</span><b>세 마을</b><i>2분</i></button>
-        <button type="button" class="tl-seg s3" data-act="3"><span>3막</span><b>온 들판</b><i>2분</i></button>
-      </div>
-      <div class="tl-ruler" aria-hidden="true"><span style="left:0">0분</span><span style="left:33.33%">2분</span><span style="left:66.66%">4분</span><span style="left:100%">6분</span></div>
+    </div>
 
-      <div class="stage" id="stage" data-act="1" data-weather="normal">
+    <div class="step" data-view="3" hidden>
+      <div class="pic stage" id="stage" data-act="0" data-weather="normal">
         <img class="st" src="assets/st0.webp" width="1600" height="900" alt="밤의 새별오름과 그 아래로 이어진 연등길">
         <img class="st st-path" src="assets/st1.webp" width="1600" height="900" alt="">
         <img class="st st-all" src="assets/st3.webp" width="1600" height="900" alt="">
-        <div class="stage-villages" aria-hidden="true">
-          <span class="village">봉성리<i>정월</i></span>
-          <span class="village">가시리<i>3월</i></span>
-          <span class="village">유수암리<i>초봄</i></span>
-        </div>
+        <div aria-hidden="true"><span class="village">봉성리<i>정월</i></span><span class="village">가시리<i>3월</i></span><span class="village">유수암리<i>초봄</i></span></div>
         <div class="rain" aria-hidden="true"></div>
-        <div class="stage-tag" id="stageTag"></div>
       </div>
-      <p class="stage-note" id="actDesc" aria-live="polite"></p>
-
-      <h4 class="wx-title">날씨별 운영 기준</h4>
-      <div class="seg-toggle" id="weatherToggle" role="group" aria-label="날씨 선택">
-        <button type="button" data-weather="normal">평상시</button>
-        <button type="button" data-weather="wind">바람이 강해질 때</button>
-        <button type="button" data-weather="storm">강풍이 예보될 때</button>
-        <button type="button" data-weather="rain">비가 올 때</button>
-      </div>
-      <dl class="wx-list" id="wxList" aria-live="polite"></dl>
-    </div>
-
-    <aside class="wish-col">
-      <h3>소원 꼬리표 걸기</h3>
-      <p class="wish-lead">현장에서는 앱 없이 한지 꼬리표에 직접 적습니다. 여기서 한 장 걸어 보세요.</p>
-      <div class="rack" id="rack">
-        <img src="assets/rack.webp" width="1000" height="900" alt="해 질 녘 들판에 선 꼬리표 거치대">
-        <ul class="tags-on" id="rackTags"></ul>
-      </div>
-      <label class="field" for="wishInput">
-        <span class="field-lab">한 줄 소원</span>
-        <input id="wishInput" type="text" maxlength="20" placeholder="예: 가족 모두 건강하게" autocomplete="off" enterkeyhint="done">
-        <span class="field-count"><span id="wishCount">0</span> / 20</span>
-      </label>
-      <div class="chip-row" aria-label="예시 문구">
-        <button type="button" class="wish-chip">가족 모두 건강하게</button>
-        <button type="button" class="wish-chip">올 한 해 평안하게</button>
-        <button type="button" class="wish-chip">새 일에 도전 성공</button>
-      </div>
-      <p class="scr-error" id="wishError" role="alert" hidden></p>
-      <button type="button" class="scr-btn" id="wishSubmit">거치대에 걸기</button>
-      <p class="wish-memo" id="wishMemo" aria-live="polite">시연용 화면이라 적은 글은 저장되지 않습니다.</p>
-    </aside>
-  </div>
-
-  <div class="wave has-ember"><img class="wave-ember" src="assets/mascot.webp" width="446" height="566" alt=""><div class="wrap p1-rules">
-    <div class="rules-head">
-      <span class="sec-kicker">운영 계획</span>
-      <h3>사흘 목표, 소원 꼬리표 5,000장</h3>
-    </div>
-    <div class="stat-grid">
-      <div class="stat"><span class="stat-k">연등</span><b>300개</b><p>길 양쪽에 150개씩, 80cm 간격. 높이는 60cm 안팎입니다.</p></div>
-      <div class="stat"><span class="stat-k">한 번에</span><b>180명</b><p>한 사람당 2㎡로 계산한 최대 인원입니다.</p></div>
-      <div class="stat"><span class="stat-k">하루에</span><b>3,240명</b><p>20분씩 머물고 오후 3시부터 9시까지 열 때의 최대 인원입니다.</p></div>
-      <div class="stat"><span class="stat-k">재사용</span><b>90%</b><p>연등 270개 이상을 다음 축제에서 다시 쓰는 것이 목표입니다.</p></div>
-    </div>
-    <div class="budget-grid">
-      <div class="chart-card">
-        <div class="chart-head"><div><span class="chart-k">개략 예산</span><b>2,800만 원</b></div><small>개략 추정치라 실제 용역과 제작 단가에 따라 조정합니다</small></div>
-        <div class="bars">
-          <div class="bar-row"><div class="bar-lab"><b>연등 제작</b><span>1,500만 원</span></div><div class="bar-track"><div class="bar-fill terra" style="--w:53.6%"></div></div><p>방수 LED 한지 연등 300개, 개당 5만 원. 무게추와 고정 팩 포함</p></div>
-          <div class="bar-row"><div class="bar-lab"><b>사람과 소모품</b><span>700만 원</span></div><div class="bar-track"><div class="bar-fill mist" style="--w:25%"></div></div><p>3일 안내와 안전요원, 재생 한지 꼬리표 5,000장, 거치대</p></div>
-          <div class="bar-row"><div class="bar-lab"><b>전기와 연동</b><span>600만 원</span></div><div class="bar-track"><div class="bar-fill sage" style="--w:21.4%"></div></div><p>방수 케이블, 누전차단기, 컨트롤러, 오름 연출과 신호 연결</p></div>
+      <p class="caption" id="actDesc" aria-live="polite"></p>
+      <div class="player">
+        <button type="button" class="btn" id="playShow">이어 보기</button>
+        <div class="choice" role="group" aria-label="막 선택">
+          <button type="button" data-act="1">1막 연등길<small>0~2분</small></button>
+          <button type="button" data-act="2">2막 세 마을<small>2~4분</small></button>
+          <button type="button" data-act="3">3막 온 들판<small>4~6분</small></button>
         </div>
       </div>
-      <div class="chart-card">
-        <div class="chart-head"><div><span class="chart-k">2026년 축제와 달라지는 점</span></div></div>
-        <table class="cmp">
-          <thead><tr><th></th><th>2026년 축제</th><th>들불 연등길</th></tr></thead>
-          <tbody>
-            <tr><th>오름의 빛</th><td>오름에 비춘 빛을 멀리서 봄</td><td>내 옆의 연등이 켜지고 오름으로 번짐</td></tr>
-            <tr><th>소원지</th><td>달집에 달아 태움</td><td>길에 걸어 두고, 끝나면 거두어 분리배출</td></tr>
-            <tr><th>방애 이야기</th><td>축제 유래를 영상으로 소개</td><td>세 마을의 기록을 걸으며 읽음</td></tr>
-          </tbody>
-        </table>
-        <p class="cmp-note">연등은 방수 처리한 한지와 저전력 LED로 만들고, 무게추와 땅에 박는 팩으로 고정합니다. 불꽃은 쓰지 않습니다.</p>
+      <div class="weather">
+        <h3>날씨 바꿔 보기</h3>
+        <div class="choice" id="weather" role="group" aria-label="날씨 선택">
+          <button type="button" data-weather="normal">평상시</button><button type="button" data-weather="wind">바람이 강해질 때</button><button type="button" data-weather="storm">강풍이 예보될 때</button><button type="button" data-weather="rain">비가 올 때</button>
+        </div>
+        <p id="weatherDesc" aria-live="polite"></p>
       </div>
+      <div class="next" id="showEnd" hidden><p>6분이 끝났습니다. 이제 불 곁으로 가 볼까요?</p><a class="btn" href="#p2">불씨 패 모으기</a></div>
     </div>
-  </div></div>
+  </div>
 </section>
 
-<!-- ============================== 제안서 2 ============================== -->
-<section class="panel" id="p2" data-panel="p2" hidden>
+<section class="panel" id="p2" hidden>
   <div class="wrap">
-    <div class="panel-head p2-head">
-      <div class="panel-kicker"><span class="pk-no sage">제안서 2</span><span class="pk-tag">제주다움 체험 신규 콘텐츠</span></div>
-      <h2 class="panel-title">불 곁에 앉는 시간</h2>
-      <p class="panel-sub">내가 묶은 불쏘시개를 들고 입구에서 달집 앞까지 35분을 걷습니다.</p>
+    <div class="head"><h2>불씨 패 모으기</h2><p>네 구역을 돌아 달집 앞까지 갑니다. 지도에서 번호를 눌러도 됩니다.</p></div>
+    <div class="two">
+      <div>
+        <div class="pic map"><div class="zoom">
+          <img src="assets/course.webp" width="1600" height="904" alt="체험 마당 지도. 입구에서 방애 마당, 불턱, 화로 마당, 불씨 우체국을 거쳐 달집으로 이어진다">
+          <svg class="road" id="road2" viewBox="0 0 2100 1186" aria-hidden="true"><path d="M120 1100C142 1067 215 968 250 900C285 832 278 742 330 690C382 638 465 605 560 590"/><path d="M560 590C655 575 795 601 900 600C1005 599 1125 572 1190 585"/><path d="M1190 585C1255 598 1300 644 1290 680C1280 716 1168 758 1130 800C1092 842 1038 893 1060 930"/><path d="M1060 930C1082 967 1177 1015 1260 1020C1343 1025 1470 997 1560 960"/><path d="M1560 960C1650 923 1760 827 1800 800"/></svg>
+          <button type="button" class="pin" data-zone="1" style="left:17.6%;top:18%" aria-label="방애 마당">1</button>
+          <button type="button" class="pin" data-zone="2" style="left:59%;top:22%" aria-label="불턱">2</button>
+          <button type="button" class="pin" data-zone="3" style="left:34.3%;top:63%" aria-label="화로 마당">3</button>
+          <button type="button" class="pin" data-zone="4" style="left:68.5%;top:48.5%" aria-label="불씨 우체국">4</button>
+          <img class="walker" id="walker2" src="assets/mascot.webp" width="446" height="566" alt="">
+        </div></div>
+        <div class="card" id="card"><b>불씨 패</b><ol><li data-s="1">방애 마당</li><li data-s="2">불턱</li><li data-s="3">화로 마당</li></ol></div>
+      </div>
+      <div class="side" id="zoneCard" aria-live="polite"></div>
     </div>
-  </div>
-
-  <div class="wrap p2-top">
-    <div class="visual-card">
-      <div class="visual-bar">
-        <div class="seg-toggle" id="visualToggle" role="group" aria-label="대표 그림 선택">
-          <button type="button" class="is-active" data-visual="map" aria-pressed="true">35분 코스 지도</button>
-          <button type="button" data-visual="scene" aria-pressed="false">저녁 체험 마당</button>
-        </div>
-        <span class="visual-tag" id="visualTag">입구에서 달집 앞까지 한 줄 동선</span>
-      </div>
-      <div class="visual-frame" id="visualFrame" data-visual="map">
-        <img id="visualImg" src="assets/course.webp" width="1600" height="904" alt="체험 마당 코스 지도. 입구에서 방애 마당, 불턱, 화로 마당, 불씨 우체국을 거쳐 달집으로 이어지는 한 줄 동선">
-        <svg class="route" id="route" viewBox="0 0 2100 1186" aria-hidden="true"><path class="leg" d="M120 1100C142 1067 215 968 250 900C285 832 278 742 330 690C382 638 465 605 560 590"/><path class="leg" d="M560 590C655 575 795 601 900 600C1005 599 1125 572 1190 585"/><path class="leg" d="M1190 585C1255 598 1300 644 1290 680C1280 716 1168 758 1130 800C1092 842 1038 893 1060 930"/><path class="leg" d="M1060 930C1082 967 1177 1015 1260 1020C1343 1025 1470 997 1560 960"/><path class="leg" d="M1560 960C1650 923 1760 827 1800 800"/></svg>
-        <div class="pins" id="pins">
-          <img class="walker" id="walker" src="assets/mascot.webp" width="446" height="566" alt="">
-          <span class="pin word ent" style="left:5.2%;top:78%">입구</span>
-          <button type="button" class="pin num" data-zone="1" style="left:17.6%;top:18%" aria-label="방애 마당 보기">1</button>
-          <button type="button" class="pin num" data-zone="2" style="left:59%;top:22%" aria-label="불턱 보기">2</button>
-          <button type="button" class="pin num" data-zone="3" style="left:34.3%;top:63%" aria-label="화로 마당 보기">3</button>
-          <button type="button" class="pin num" data-zone="4" style="left:68.5%;top:48.5%" aria-label="불씨 우체국 보기">4</button>
-          <span class="pin word dj" style="left:87.6%;top:33%">달집</span>
-        </div>
-      </div>
-      <p class="visual-cap" id="visualCap">입구에서 불씨 패를 받아 방애 마당, 불턱, 화로 마당, 불씨 우체국을 거쳐 달집 점화 앞에서 마무리하는 한 줄 동선입니다. 번호를 눌러 구역을 골라 보세요.</p>
+    <div class="reward" id="reward" hidden>
+      <h2>방애 달력 엽서 네 장</h2>
+      <p>엽서를 누르면 뒤집힙니다. 뒷면에는 마을의 실제 기록이 있습니다.</p>
+      <div class="cards" id="cards"></div>
+      <div class="next"><p>묶은 불쏘시개는 저녁 달집에 함께 태웁니다.</p><button type="button" class="btn line" id="again">처음부터 다시</button></div>
     </div>
-
-    <div class="zones-block">
-      <div class="zone-chips" id="zoneChips"></div>
-      <div class="zone-detail" id="zoneDetail" aria-live="polite"></div>
-    </div>
-  </div>
-  <p class="wrap capacity">도장 3곳은 모두 무료이고 길은 평지라 휠체어와 유아차도 다닐 수 있습니다.<br>
-    오후 2시부터 8시까지 시간당 120명씩, 하루 720명을 맞습니다.</p>
-  <div class="wave stamp-band">
-    <div class="wrap stamp-col">
-      <div class="stampcard" id="stampcard">
-        <div class="sc-top">
-          <div><div class="sc-k">2027 제주들불축제</div><div class="sc-t">불씨 패</div></div>
-          <div class="sc-no">No. 0412</div>
-        </div>
-        <p class="sc-desc">구역 3곳에서 스탬프를 찍어 완주하면 달집 앞 교환처에서 「방애 달력」으로 바꿀 수 있어요.</p>
-        <div class="stamps" id="stamps">
-          <button type="button" class="stamp" data-stamp="1" aria-pressed="false">
-            <span class="stamp-ring"><span>제주들불축제</span><b>방애 마당</b><i>스탬프</i></span>
-            <em class="stamp-state">눌러서 찍기</em>
-          </button>
-          <button type="button" class="stamp" data-stamp="2" aria-pressed="false">
-            <span class="stamp-ring"><span>제주들불축제</span><b>불턱</b><i>스탬프</i></span>
-            <em class="stamp-state">눌러서 찍기</em>
-          </button>
-          <button type="button" class="stamp" data-stamp="3" aria-pressed="false">
-            <span class="stamp-ring"><span>제주들불축제</span><b>화로 마당</b><i>스탬프</i></span>
-            <em class="stamp-state">눌러서 찍기</em>
-          </button>
-        </div>
-        <div class="sc-done" id="stampDone" hidden>
-          <span class="sc-done-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7.5" fill="none" stroke="#FCFBF7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <div><b>완주! 방애 달력 교환 가능</b><small>달집 앞 교환처에서 「방애 달력」 엽서 세트로 바꿔요.</small></div>
-        </div>
-        <div class="sc-foot">
-          <span class="sc-foot-lab">스탬프 <b id="stampCount">0 / 3</b></span>
-          <button type="button" class="link-btn" id="stampReset" hidden>다시 찍기</button>
-          <span class="sc-foot-note">화로 마당은 불멍 자리에 앉기만 해도 완료</span>
-        </div>
-      </div>
-
-      <div class="unlock" id="unlock" aria-live="polite" data-open="false">
-        <div class="unlock-head">
-          <div><b id="unlockTitle">스탬프 3개를 모으면 열려요</b><small id="unlockSub">완주하면 방애 달력 교환과 불쏘시개 투입 안내가 열립니다.</small></div>
-        </div>
-        <img class="unlock-ember" src="assets/mascot.webp" width="446" height="566" alt="">
-        <div class="unlock-flow">
-          <div class="uf"><span class="uf-n">1</span><b>내가 묶은 불쏘시개</b><small>방애 마당에서 솔방울과 짚으로 직접 묶고 표식 달기</small></div>
-          <span class="uf-arrow" aria-hidden="true">→</span>
-          <div class="uf"><span class="uf-n">2</span><b>달집 앞 불씨 함</b><small>마지막 동선에서 불씨 함에 넣기</small></div>
-          <span class="uf-arrow" aria-hidden="true">→</span>
-          <div class="uf"><span class="uf-n">3</span><b>달집 투입, 점화</b><small>저녁 점화를 함께 지켜보기</small></div>
-        </div>
-        <p class="unlock-note">음식 구매 없이 화로 마당 불멍 자리에 앉기만 해도 스탬프를 받아 무료로 완주할 수 있습니다.</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="p2-mid">
-    <section class="calendar-block wrap" id="banaeCalendar" aria-labelledby="calTitle">
-      <div class="block-head">
-        <span class="sec-kicker">「방애 달력」</span>
-        <h2 id="calTitle">마을마다 달랐던 방애 놓는 날</h2>
-        <p>완주하면 받는 엽서 네 장입니다. 공개 자료에서 확인한 마을과 때만 담았고, 그림은 기록을 바탕으로 상상해 그렸습니다.</p>
-      </div>
-      <div class="rec-grid">
-        <article class="rec-card tone-amber">
-          <img src="assets/card1.webp" width="800" height="448" loading="lazy" alt="봉성리의 옛 방애 풍경을 상상해 그린 엽서 앞면">
-          <div class="rec-head"><span class="rec-when">정월</span><span class="rec-area">제주시 애월읍</span></div>
-          <h3>봉성리</h3>
-          <blockquote>“방애불을 놓는 날이면 마을 사람들은 한데 모여 날콩국에 전병을 부쳐 한 해의 복을 기원”</blockquote>
-          <p class="rec-src">KBS1 「한국의 밥상」 ‘한라산과 오름의 땅, 말테우리 밥상’ (2017. 2. 2.)</p>
-        </article>
-        <article class="rec-card tone-mist">
-          <img src="assets/card2.webp" width="800" height="448" loading="lazy" alt="서귀포 지역 마을의 옛 방애 풍경을 상상해 그린 엽서 앞면">
-          <div class="rec-head"><span class="rec-when">2월 초 또는 3월 초</span><span class="rec-area">마을에 따라 다름</span></div>
-          <h3>서귀포 지역 마을</h3>
-          <blockquote>“목장에서는 마을에 따라 2월 초 혹은 3월 초에 불을 놓는 이른바 화입(火入)을 하여 진딧물 따위를 방제하였다.”</blockquote>
-          <p class="rec-src">디지털서귀포문화대전 「민속」 (한국학중앙연구원, 항목 GC04601615)</p>
-        </article>
-        <article class="rec-card tone-sage">
-          <img src="assets/card3.webp" width="800" height="448" loading="lazy" alt="가시리의 옛 방애 풍경을 상상해 그린 엽서 앞면">
-          <div class="rec-head"><span class="rec-when">3월</span><span class="rec-area">서귀포시 표선면</span></div>
-          <h3>가시리</h3>
-          <blockquote>“가시리 주민들은 공동목장에서 윤환방목과 방애 놓기, 백중제를 행했다.”</blockquote>
-          <p class="rec-src">제민일보 「제주의 마을공동목장사」 27. 가시리공동목장 (2015. 4. 20.)<br>시기: 같은 신문 「강정효의 한라산이야기」 24 (2013. 3. 24.)에 실린 1977년 3월 사례</p>
-        </article>
-        <article class="rec-card tone-cream">
-          <img src="assets/card4.webp" width="800" height="448" loading="lazy" alt="유수암리의 옛 방애 풍경을 상상해 그린 엽서 앞면">
-          <div class="rec-head"><span class="rec-when">초봄</span><span class="rec-area">제주시 애월읍</span></div>
-          <h3>유수암리</h3>
-          <blockquote>“소를 올리기 전, 목장에 눈이 녹아 없어지고 건조하며 바람이 없는 날 하루를 잡아 조합원들이 공동으로 진행” 마지막 방앳불은 1972년</blockquote>
-          <p class="rec-src">제민일보 「제주의 마을공동목장사」 3. 유수암공동목장 ① (2014. 3. 17.)</p>
-        </article>
-      </div>
-      <p class="cal-foot">지역 기록으로는 늦겨울에서 경칩(3월 초) 사이 마을별로 불을 놓았다고 나옵니다. 연합뉴스 2023. 3. 5., 디지털제주문화대전 「정월대보름 들불축제」, 한국민속대백과사전 「마을공동목장」(2~3월)</p>
-    </section>
-
-    <section class="budget-block wave" aria-labelledby="budgetTitle">
-      <div class="block-head">
-        <span class="sec-kicker">예산과 기대효과</span>
-        <h2 id="budgetTitle">체험 마당 운영 계획</h2>
-        <p>행사장 안 기존 체험 부스 구역을 재배치하고 돌, 화로, 나무판, 솔방울 같은 소재를 중심으로 꾸립니다.</p>
-      </div>
-      <div class="budget-grid wrap">
-        <div class="chart-card">
-          <div class="chart-head">
-            <div><span class="chart-k">개략 예산</span><b>1,700만 원</b></div>
-            <small>개략 추정치라 실제 용역 단가에 따라 조정됩니다</small>
-          </div>
-          <div class="bars">
-            <div class="bar-row">
-              <div class="bar-lab"><b>인력</b><span>800만 원</span></div>
-              <div class="bar-track"><div class="bar-fill terra" style="--w:47.06%"></div></div>
-              <p>구역 진행과 안내 8명, 이야기 진행자, 안전요원 (3일 기준)</p>
-            </div>
-            <div class="bar-row">
-              <div class="bar-lab"><b>안전 설비</b><span>500만 원</span></div>
-              <div class="bar-track"><div class="bar-fill mist" style="--w:29.41%"></div></div>
-              <p>LED 화로와 화로 안전망, 소화기, 방염포, 안전 펜스와 표지</p>
-            </div>
-            <div class="bar-row">
-              <div class="bar-lab"><b>재료</b><span>400만 원</span></div>
-              <div class="bar-track"><div class="bar-fill sage" style="--w:23.53%"></div></div>
-              <p>스탬프 카드와 「방애 달력」 엽서 3,000세트, 솔방울, 짚, 천, 봉투, 나무판</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="chart-card">
-          <div class="chart-head">
-            <div><span class="chart-k">기대효과 목표</span><b>완주율 70%, 체류 +15분</b></div>
-            <small>목표와 추정치입니다</small>
-          </div>
-          <div class="bars">
-            <div class="bar-row">
-              <div class="bar-lab"><b>스탬프 완주율</b><span>목표 70%</span></div>
-              <div class="bar-track"><div class="bar-fill sage-deep" style="--w:70%"></div></div>
-              <p>도장을 받는 곳마다 10%가 그만둔다고 보면 100명 중 73명이 완주합니다</p>
-            </div>
-            <div class="bar-row">
-              <div class="bar-lab"><b>기존 개별 부스</b><span>20분 (추정)</span></div>
-              <div class="bar-track"><div class="bar-fill sand" style="--w:57%"></div></div>
-            </div>
-            <div class="bar-row">
-              <div class="bar-lab"><b>한 줄 동선 체험</b><span>35분 <em class="plus">+15분</em></span></div>
-              <div class="bar-track"><div class="bar-fill terra" style="--w:100%"></div></div>
-              <p>부스 하나를 둘러볼 때의 20분(추정)에서 35분으로 늘어납니다</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
   </div>
 </section>
-
 </main>
 
-<footer class="footer">
-  <div class="wrap footer-in">
-    <b>2027 제주들불축제 아이디어 공모</b>
-    <div class="footer-links">
-      <button type="button" data-goto="overview">개요</button>
-      <button type="button" data-goto="p1">제안서 1</button>
-      <button type="button" data-goto="p2">제안서 2</button>
-    </div>
-  </div>
-</footer>
-
-<script src="app.js?v=20261227a"></script>
+<footer><div class="wrap">
+  <p>오름에는 빛만 켜고, 실제 불은 행사장 화로와 달집에만 씁니다. 예산과 운영 계획은 제안서에 있습니다.</p>
+  <p>2027 제주들불축제 아이디어 공모, 신예린</p>
+</div></footer>
+<script src="app.js?v=20261227b"></script>
 </body>
 </html>

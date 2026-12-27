@@ -1,495 +1,272 @@
-/* ============================================================
-   2027 제주들불축제 아이디어 공모 프로토타입
-   탭 전환, 연등길 6분 연출, 날씨별 운영, 소원 꼬리표, 불씨 패
-   ============================================================ */
-(function () {
+/* 2027 제주들불축제 체험 페이지: 연등길 걷기, 소원 꼬리표, 6분 점등, 불씨 패 */
+(() => {
   'use strict';
+  const $ = (q, r = document) => r.querySelector(q);
+  const $$ = (q, r = document) => [...r.querySelectorAll(q)];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const small = () => matchMedia('(max-width: 860px)').matches;
+  const show = (el, block = 'nearest') => el.scrollIntoView({ block, behavior: calm ? 'auto' : 'smooth' });
 
-  const $ = (sel, root) => (root || document).querySelector(sel);
-  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
-
-  /* ---------------- 탭 전환 ---------------- */
-  const panels = $$('[data-panel]');
-
-  // 제목은 스크롤을 따라 조금만 이동하고 본문은 화면에 들어올 때 제자리에 안착한다.
-  function initScrollMotion() {
-    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-    const headings = $$('.hero > .wrap, .panel-head');
-    const sections = $$('.safety h2, .safety p, .rules-head, .stat-grid, .capacity, .unlock-head, .block-head, .chart-head');
-    let observer;
-    let frame;
-
-    function updateHeadings() {
-      frame = null;
-      const progress = Math.min(1, Math.max(0, window.scrollY / 240));
-      headings.forEach(el => el.style.setProperty('--scroll-progress', progress));
-    }
-
-    function onScroll() {
-      if (frame == null) frame = requestAnimationFrame(updateHeadings);
-    }
-
-    function syncMotion() {
-      if (!motion.matches) {
-        window.removeEventListener('scroll', onScroll);
-        cancelAnimationFrame(frame);
-        observer?.disconnect();
-        headings.forEach(el => el.style.removeProperty('--scroll-progress'));
-        sections.forEach(el => el.classList.remove('text-arrived'));
-        return;
-      }
-      updateHeadings();
-      window.addEventListener('scroll', onScroll, { passive: true });
-      if (!('IntersectionObserver' in window)) return;
-      observer = new IntersectionObserver(entries => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) entry.target.classList.add('text-arrived');
-          else if (entry.boundingClientRect.top >= window.innerHeight) {
-            entry.target.classList.remove('text-arrived');
-          }
-        }
-      });
-      sections.forEach(el => observer.observe(el));
-    }
-
-    motion.addEventListener('change', syncMotion);
-    syncMotion();
+  /* 마스코트가 길을 따라 걷는다. marks 는 멈추는 곳까지의 길이 */
+  function makeWalker(img, paths, W, H, marks) {
+    const lens = paths.map(p => p.getTotalLength());
+    const total = lens.reduce((a, b) => a + b, 0);
+    let pos = 0, raf = 0;
+    const place = l => {
+      let i = 0, rest = Math.min(l, total);
+      while (i < paths.length - 1 && rest > lens[i]) rest -= lens[i++];
+      const p = paths[i].getPointAtLength(rest);
+      img.style.left = p.x / W * 100 + '%';
+      img.style.top = p.y / H * 100 + '%';
+      pos = l;
+    };
+    const stops = marks(lens, total, paths);
+    place(0);
+    return (n, instant) => {
+      cancelAnimationFrame(raf);
+      const from = pos, to = stops[n];
+      if (instant || calm || from === to) { place(to); return; }
+      const time = Math.min(2600, 700 + Math.abs(to - from) * 1.6), t0 = performance.now();
+      img.classList.add('walking');
+      const tick = now => {
+        const t = Math.min(1, (now - t0) / time);
+        place(from + (to - from) * (t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2));
+        if (t < 1) raf = requestAnimationFrame(tick); else img.classList.remove('walking');
+      };
+      raf = requestAnimationFrame(tick);
+    };
   }
 
-  function activateTab(name, opts) {
-    const o = opts || {};
-    if (!panels.some((p) => p.dataset.panel === name)) name = 'overview';
-    panels.forEach((p) => { p.hidden = p.dataset.panel !== name; });
-    $$('.tab').forEach((t) => {
-      const on = t.dataset.tab === name;
-      t.classList.toggle('is-active', on);
-      t.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    if (name === 'p2') walkTo(state.zone);
-    if (name === 'p1') setAct(state.act); else stopShow();
-    if (o.hash !== false && location.hash !== '#' + name) {
-      try { history.pushState(null, '', '#' + name); } catch (e) { /* file:// */ }
-    }
-    if (o.scroll !== false) window.scrollTo(0, 0);
+  /* ---------------- 1. 세 마을 걷기 ---------------- */
+  const STOPS = [
+    { h: '연등길 입구', p: '길 양쪽에 연등 300개가 서 있습니다. 불씨와 함께 세 마을을 지나 오름 아래까지 120m를 걷습니다.', next: '봉성리로 걷기' },
+    { when: '정월', h: '봉성리', p: '방애불을 놓는 날이면 마을 사람들이 모여 날콩국에 전병을 부쳐 한 해의 복을 빌었습니다.', src: 'KBS1 「한국의 밥상」 (2017. 2. 2.)', at: '40m', next: '가시리로 걷기' },
+    { when: '3월', h: '가시리', p: '공동목장에서 방목지를 돌려 쓰고, 방애를 놓고, 백중제를 지냈습니다.', src: '제민일보 「제주의 마을공동목장사」 27 (2015. 4. 20.), 시기는 「강정효의 한라산이야기」 24 (2013. 3. 24.)의 1977년 3월 사례', at: '80m', next: '유수암리로 걷기' },
+    { when: '초봄', h: '유수암리', p: '눈이 녹고 바람이 없는 날을 골라 조합원들이 함께 불을 놓았습니다. 마지막 방앳불은 1972년입니다.', src: '제민일보 「제주의 마을공동목장사」 3 (2014. 3. 17.)', at: '120m', next: '소원 걸러 가기' }
+  ];
+  let stop = 0, walk1;
+  function setStop(n, instant) {
+    stop = n;
+    const s = STOPS[n];
+    $('#walkCard').innerHTML = (s.when ? '<span class="when">' + s.when + '</span>' : '') + '<h3>' + s.h + '</h3><p>' + s.p + '</p>' +
+      (s.src ? '<p class="src">' + s.src + '</p>' : '') +
+      '<div class="meter"><i style="width:' + n / 3 * 100 + '%"></i></div><p class="memo">' + (s.at || '0m') + ' / 120m</p>' +
+      '<button type="button" class="btn" id="walkNext">' + s.next + '</button>';
+    $$('.tag').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.stop) === n));
+    walk1(n, instant);
   }
 
-  document.addEventListener('click', (e) => {
-    const tabBtn = e.target.closest('[data-tab]');
-    if (tabBtn) {
-      e.preventDefault();
-      activateTab(tabBtn.dataset.tab);
-      return;
-    }
-    const goBtn = e.target.closest('[data-goto]');
-    if (goBtn) {
-      activateTab(goBtn.dataset.goto);
-    }
-  });
-
-  /* ============================================================
-     제안서 1: 연등길 지도, 6분 연출, 날씨별 운영, 소원 꼬리표
-     ============================================================ */
-  const state = {
-    weather: 'normal',
-    act: 1,
-    zone: 1,
-    stamps: new Set(),
-    visual: 'map'
-  };
-
-  const SPOTS = {
-    bong: { when: '정월', name: '봉성리', text: '방애불을 놓는 날이면 마을 사람들이 모여 날콩국에 전병을 부쳐 한 해의 복을 빌었습니다.', src: 'KBS1 「한국의 밥상」 (2017. 2. 2.)' },
-    gasi: { when: '3월', name: '가시리', text: '공동목장에서 방목지를 돌려 쓰고, 방애를 놓고, 백중제를 지냈습니다.', src: '제민일보 「제주의 마을공동목장사」 27 (2015. 4. 20.), 시기는 같은 신문 「강정효의 한라산이야기」 24 (2013. 3. 24.)의 1977년 3월 사례' },
-    yusu: { when: '초봄', name: '유수암리', text: '소를 올리기 전, 눈이 녹고 바람이 없는 날을 골라 조합원들이 함께 불을 놓았습니다. 마지막 방앳불은 1972년입니다.', src: '제민일보 「제주의 마을공동목장사」 3 (2014. 3. 17.)' },
-    rack: { when: '무료', name: '소원 꼬리표 거치대', text: '한지 꼬리표에 한 줄을 적어 겁니다. 태우지 않고, 축제가 끝나면 거두어 분리배출합니다.' },
-    photo: { when: '길 끝', name: '사진 찍는 자리', text: '연등길과 새별오름이 한 화면에 들어오는 자리입니다.' }
-  };
-
-  function selectSpot(key) {
-    const s = SPOTS[key];
-    if (!s) return;
-    $$('.spot').forEach(b => b.setAttribute('aria-pressed', b.dataset.spot === key));
-    $('#spotDetail').innerHTML = '<span class="rec-when">' + s.when + '</span><h3>' + s.name + '</h3><p>' + s.text + '</p>' +
-      (s.src ? '<p class="spot-src">' + s.src + '</p>' : '');
-  }
-
-  const ACT_DESC = {
-    1: '1막 연등길. 입구의 첫 연등부터 차례로 켜집니다. 빛이 관람객 옆을 지나 오름으로 갑니다.',
-    2: '2막 세 마을. 오름에 봉성리, 가시리, 유수암리의 이름과 불을 놓던 때가 떠오릅니다.',
-    3: '3막 온 들판. 연등과 오름 능선이 같은 호박빛으로 함께 켜집니다.'
-  };
-
-  const WEATHER = {
-    normal: { tag: '평상시 6분', road: '열어 둠. 연출하는 동안에만 입장을 멈춤', lamp: '켬', show: '진행' },
-    wind: { tag: '멀리서 관람', road: '입장을 막음', lamp: '켜 두고, 꼬리표는 거둠', show: '멀리서 관람' },
-    storm: { tag: '연출 취소', road: '닫음', lamp: '미리 끄고 거둠', show: '취소' },
-    rain: { tag: '우천 시', road: '바닥 상태를 보고 결정', lamp: '누전 점검 뒤 켬', show: '많이 오면 취소' }
-  };
-
-  let showTimers = [];
-  function stopShow() {
-    showTimers.forEach(clearTimeout);
-    showTimers = [];
-    $('#playShow').textContent = '이어 보기';
-  }
-
-  function setAct(n) {
-    state.act = n;
-    const stage = $('#stage');
-    const off = state.weather === 'storm';
-    stage.dataset.act = '0';
-    void stage.offsetWidth;
-    stage.dataset.act = off ? '0' : String(n);
-    $$('.tl-seg').forEach(s => s.setAttribute('aria-pressed', !off && Number(s.dataset.act) === n));
-    $('#actDesc').textContent = off ? '강풍이 예보되면 연등을 미리 끄고 거둡니다. 이날 6분 연출은 하지 않습니다.' : ACT_DESC[n];
-  }
-
-  function playShow() {
-    if (showTimers.length) { stopShow(); return; }
-    $('#playShow').textContent = '멈추기';
-    setAct(1);
-    showTimers = [
-      setTimeout(() => setAct(2), 4000),
-      setTimeout(() => setAct(3), 8500),
-      setTimeout(stopShow, 11500)
-    ];
-  }
-
-  function updateWeather(name) {
-    if (!WEATHER[name]) name = 'normal';
-    state.weather = name;
-    stopShow();
-    const w = WEATHER[name];
-    const storm = name === 'storm';
-    $$('#weatherToggle button').forEach(b => {
-      const on = b.dataset.weather === name;
-      b.classList.toggle('is-active', on);
-      b.setAttribute('aria-pressed', on);
-    });
-    $('#stage').dataset.weather = name;
-    $('#stageTag').textContent = w.tag;
-    $('#wxList').innerHTML = [['길', w.road], ['연등', w.lamp], ['6분 연출', w.show]]
-      .map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>').join('');
-    $$('.tl-seg').forEach(s => { s.disabled = storm; });
-    $('#playShow').disabled = storm;
-
-    const closed = storm || name === 'wind';
-    $('#rack').classList.toggle('is-empty', closed);
-    ['#wishInput', '#wishSubmit'].forEach(q => { $(q).disabled = closed; });
-    $$('.wish-chip').forEach(c => { c.disabled = closed; });
-    $('#wishMemo').textContent = closed ? '바람이 세지면 꼬리표를 먼저 거둡니다.' : WISH_MEMO;
-    clearWishError();
-    setAct(state.act);
-  }
-
-  /* ---------------- 소원 꼬리표 ---------------- */
-  const WISH_MEMO = '시연용 화면이라 적은 글은 저장되지 않습니다.';
+  /* ---------------- 2. 소원 걸기 ---------------- */
   const BAD_WORDS = ['시발', '씨발', 'ㅅㅂ', 'ㅆㅂ', '개새끼', '개색기', '병신', '지랄', '좆', '닥쳐', '꺼져', 'fuck', 'shit', 'bitch'];
   const CONTACT_RE = /(\d{2,4}[-\s]?\d{3,4}[-\s]?\d{4})|(@|https?:\/\/|www\.|\.com|\.kr|\.net)/i;
   const RACK_SIZE = 8;
   const samples = ['할머니 무릎이 안 아프게', '올해는 꼭 취업', '우리 셋 다시 제주에서', '귤 농사 잘되게', '아기 건강히 만나기'];
   let mine = [];
-
-  function renderTags(justHung) {
-    const list = $('#rackTags');
-    list.replaceChildren();
+  function renderTags(hang) {
     const all = samples.map(text => ({ text })).concat(mine.map(text => ({ text, mine: true })));
-    all.slice(0, RACK_SIZE).forEach((tag, i) => {
+    $('#rackTags').replaceChildren(...all.map((tag, i) => {
       const li = document.createElement('li');
       li.textContent = tag.text;
-      if (tag.mine) li.className = 'mine';
-      if (justHung && i === all.length - 1) li.classList.add('hang');
-      list.append(li);
-    });
+      if (tag.mine) li.className = 'mine' + (hang && i === all.length - 1 ? ' hang' : '');
+      return li;
+    }));
   }
-
-  function showWishError(msg) {
-    const err = $('#wishError');
-    err.textContent = msg;
-    err.hidden = false;
-    const field = $('.field');
-    field.classList.remove('shake');
-    void field.offsetWidth;
-    field.classList.add('shake');
+  function wishError(msg) {
+    $('#wishError').textContent = msg;
+    $('#wishError').hidden = !msg;
   }
-
-  function clearWishError() {
-    $('#wishError').hidden = true;
-    $('#wishError').textContent = '';
-  }
-
-  function submitWish() {
+  function hangWish() {
     const input = $('#wishInput');
     const raw = input.value.replace(/\s+/g, ' ').trim();
-    if (input.disabled) return;
-    if (raw.length < 2) { showWishError('소원을 두 글자 이상 적어 주세요.'); return; }
-    if (CONTACT_RE.test(raw.normalize('NFKC').replace(/[.\s-]+(?=\d)/g, ''))) {
-      showWishError('연락처와 링크를 빼고 소원만 적어 주세요.');
-      return;
-    }
-    const lower = raw.normalize('NFKC').toLowerCase();
-    if (BAD_WORDS.some(w => lower.includes(w) || lower.replace(/\s+/g, '').includes(w))) {
-      showWishError('쓸 수 없는 표현이 들어 있어요. 다시 적어 주세요.');
-      return;
-    }
-    clearWishError();
+    const plain = raw.normalize('NFKC').toLowerCase();
+    if (raw.length < 2) return wishError('소원을 두 글자 이상 적어 주세요.');
+    if (CONTACT_RE.test(raw.normalize('NFKC').replace(/[.\s-]+(?=\d)/g, ''))) return wishError('연락처와 링크를 빼고 소원만 적어 주세요.');
+    if (BAD_WORDS.some(w => plain.includes(w) || plain.replace(/\s+/g, '').includes(w))) return wishError('쓸 수 없는 표현이 들어 있어요. 다시 적어 주세요.');
+    wishError('');
     if (mine.length === RACK_SIZE - samples.length) mine.shift();
     mine.push(raw);
     input.value = '';
+    input.blur();
     $('#wishCount').textContent = '0';
     renderTags(true);
-    $('#wishMemo').textContent = '꼬리표를 걸었어요. ' + WISH_MEMO;
-    if (matchMedia('(max-width:900px)').matches) $('#rack').scrollIntoView({ block: 'center', behavior: 'instant' });
+    $('#wishMemo').textContent = '꼬리표를 걸었어요. 적은 글은 저장되지 않습니다.';
+    if (small()) show($('#rack'), 'center');
   }
 
-  function initP1() {
-    const input = $('#wishInput');
-    const count = () => { $('#wishCount').textContent = String(input.value.length); clearWishError(); };
-    input.addEventListener('input', count);
-    input.addEventListener('keydown', e => {
-      if (!e.isComposing && e.key === 'Enter') { e.preventDefault(); submitWish(); }
-    });
-    $$('.wish-chip').forEach(chip => chip.addEventListener('click', () => {
-      input.value = chip.textContent.trim();
-      count();
-    }));
-    $('#wishSubmit').addEventListener('click', submitWish);
-    $('#pathMap').addEventListener('click', e => {
-      const b = e.target.closest('.spot');
-      if (b) selectSpot(b.dataset.spot);
-    });
-    $('#playShow').addEventListener('click', playShow);
-    $$('.tl-seg').forEach(seg => seg.addEventListener('click', () => {
-      stopShow();
-      setAct(Number(seg.dataset.act));
-    }));
-    $('#weatherToggle').addEventListener('click', e => {
-      const b = e.target.closest('button[data-weather]');
-      if (b) updateWeather(b.dataset.weather);
-    });
-    renderTags();
-    selectSpot('bong');
-    updateWeather('normal');
+  /* ---------------- 3. 6분 점등 ---------------- */
+  const ACTS = {
+    0: '아직 어두운 오름입니다. 이어 보기를 누르면 연등이 켜집니다.',
+    1: '1막 연등길. 입구의 첫 연등부터 차례로 켜집니다.',
+    2: '2막 세 마을. 오름에 마을 이름과 불을 놓던 때가 떠오릅니다.',
+    3: '3막 온 들판. 연등과 오름 능선이 함께 켜집니다.'
+  };
+  const WEATHER = {
+    normal: '연등을 켜고 6분 연출을 진행합니다. 연출하는 동안에는 길 입장을 멈춥니다.',
+    wind: '길 입장을 막고 꼬리표를 거둡니다. 연출은 멀리서 봅니다.',
+    storm: '연등을 미리 끄고 거둡니다. 이날 연출은 하지 않습니다.',
+    rain: '바닥을 살피고 누전을 점검한 뒤 켭니다. 비가 많이 오면 취소합니다.'
+  };
+  let weather = 'normal', timers = [];
+  function stopShow() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    $('#playShow').textContent = '이어 보기';
+  }
+  function setAct(n) {
+    const stage = $('#stage');
+    if (weather === 'storm') n = 0;
+    stage.dataset.act = '0';
+    void stage.offsetWidth;
+    stage.dataset.act = n;
+    $$('[data-act]', $('.player')).forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.act) === n));
+    $('#actDesc').textContent = weather === 'storm' ? '강풍이 예보된 날에는 연등을 켜지 않습니다.' : ACTS[n];
+    if (n === 3) $('#showEnd').hidden = false;
+  }
+  function play() {
+    if (timers.length) return stopShow();
+    setAct(1);
+    $('#playShow').textContent = '멈추기';
+    timers = [setTimeout(setAct, 4000, 2), setTimeout(setAct, 8500, 3), setTimeout(stopShow, 11500)];
+    if (small()) show($('#stage'), 'center');
+  }
+  function setWeather(name) {
+    weather = name;
+    stopShow();
+    $('#stage').dataset.weather = name;
+    $$('#weather button').forEach(b => b.setAttribute('aria-pressed', b.dataset.weather === name));
+    $('#weatherDesc').textContent = WEATHER[name];
+    const off = name === 'storm';
+    $('#playShow').disabled = off;
+    $$('[data-act]', $('.player')).forEach(b => { b.disabled = off; });
+    setAct(off ? 0 : Number($('#stage').dataset.act) || 0);
   }
 
-  /* ============================================================
-     제안서 2: 4구역, 불씨 패, 대표 그림
-     ============================================================ */
+  function setStep(n, scroll) {
+    stopShow();
+    $$('[data-view]').forEach(v => { v.hidden = Number(v.dataset.view) !== n; });
+    $$('.steps button').forEach(b => {
+      if (Number(b.dataset.step) === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    if (scroll) scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  /* ---------------- 불씨 패 ---------------- */
   const ZONES = {
-    1: {
-      num: '1', name: '방애 마당', sub: '불쏘시개 묶기', rate: '10분, 시간당 120명',
-      desc: '솔방울과 짚을 묶고 내 표식을 답니다. 마을마다 달랐던 방애 이야기를 듣고, LED 불씨로 불 옮기는 손놀림도 배웁니다.',
-      tags: ['도장 1', '내 표식을 단 불쏘시개', 'LED 불씨'],
-      wind: '그대로 운영합니다. 묶은 불쏘시개는 불씨 함에 보관합니다.'
-    },
-    2: {
-      num: '2', name: '불턱', sub: '해녀 이야기와 휴식', rate: '10분, 시간당 150명',
-      desc: '돌로 쌓은 불턱에서 해녀들의 이야기를 듣습니다. 물옷을 입어 보고 나무판에 소원을 적습니다. 하루 한두 번은 마을 어르신이 직접 이야기를 들려줍니다.',
-      tags: ['도장 2', '소원을 적은 나무판', 'LED 화로'],
-      wind: 'LED 화로를 쓰는 곳이라 그대로 운영합니다.'
-    },
-    3: {
-      num: '3', name: '화로 마당', sub: '불멍과 구이', rate: '10분, 시간당 120명',
-      desc: '불멍 자리에 앉기만 해도 도장을 받습니다. 감귤, 떡, 고구마, 옥돔을 굽고 싶으면 재료비만 내고 예약합니다. 화로마다 안전망을 두르고 안전요원이 지킵니다.',
-      tags: ['도장 3', '음식을 사지 않아도 완주', '안전망을 두른 화로'],
-      wind: '화로 불을 끄고 LED로 바꿉니다.'
-    },
-    4: {
-      num: '4', name: '불씨 우체국', sub: '소원 부치기', rate: '5분, 시간당 120명',
-      desc: '내년 소원을 봉투에 넣어 겁니다. 묶어 온 불쏘시개는 달집 앞 불씨 함에 넣습니다. 일찍 돌아가는 분의 것도 두었다가 저녁 달집에 함께 태우고, 점화 영상은 QR로 보여 드립니다.',
-      tags: ['「방애 달력」 엽서', '달집 앞 불씨 함', '점화 영상 QR'],
-      wind: '불쏘시개를 불씨 함에 보관했다가 달집을 태우는 날 씁니다.'
-    }
+    1: { h: '방애 마당', p: '재료를 하나씩 눌러 불쏘시개를 묶어 보세요.', need: 3, items: [['솔방울', '솔방울을 넣었어요.'], ['짚', '짚으로 감쌌어요.'], ['내 표식', '내 표식을 달았어요.']], done: '불쏘시개가 완성됐어요. 저녁 달집까지 들고 갑니다.', next: '불턱으로 가기' },
+    2: { h: '불턱', p: '해녀들이 몸을 녹이던 돌담 자리입니다. 화로를 켜고 앉아 보세요.', need: 1, items: [['LED 화로 켜기']], done: '돌담 안이 따뜻한 빛으로 찼어요. 앉아서 해녀들의 이야기를 듣습니다.', next: '화로 마당으로 가기' },
+    3: { h: '화로 마당', p: '무엇을 올려 볼까요? 불멍 자리에 앉기만 해도 도장을 받습니다.', need: 1, items: [['감귤', '감귤을 올렸어요.'], ['떡', '떡을 올렸어요.'], ['고구마', '고구마를 올렸어요.'], ['옥돔', '옥돔을 올렸어요.'], ['불멍만 하기', '불멍 자리에 앉았어요.']], done: '안전요원이 화로 곁을 지킵니다.', next: '불씨 우체국으로 가기' },
+    4: { h: '불씨 우체국', p: '묶어 온 불쏘시개를 불씨 함에 넣고 엽서를 받으세요.', need: 1, items: [['불쏘시개 넣기']], done: '불쏘시개를 맡겼어요. 방애 달력 엽서 네 장이 나왔습니다.', next: '엽서 보기' }
   };
+  let zone = 1, used = {}, walk2;
+  const stamped = n => (used[n] || []).length >= ZONES[n].need;
+  const ready = () => [1, 2, 3].every(stamped);
+  function renderZone(fresh) {
+    const z = ZONES[zone], u = used[zone] || [], done = stamped(zone), locked = zone === 4 && !ready();
+    const last = u.length ? z.items[u[u.length - 1]][1] || '' : '';
+    $('#zoneCard').innerHTML = '<div class="pic zpic' + (done && (zone === 2 || zone === 3) ? ' glow' : '') + '" data-z="' + zone + '"><img src="assets/zone' + zone + '.webp" width="900" height="594" alt=""></div>' +
+      '<h3>' + zone + '. ' + z.h + '</h3><p>' + (locked ? '앞의 세 곳에서 도장을 모으면 엽서를 받을 수 있어요.' : z.p) + '</p>' +
+      (locked ? '' : '<div class="choice items">' + z.items.map((it, i) => '<button type="button" data-item="' + i + '" aria-pressed="' + u.includes(i) + '"' + (done && !u.includes(i) ? ' disabled' : '') + '>' + it[0] + '</button>').join('') + '</div>') +
+      '<p class="result">' + (done ? (z.need === 1 && last ? last + ' ' : '') + z.done : last) + '</p>' +
+      (done ? '<button type="button" class="btn" id="zoneNext">' + z.next + '</button>' : locked ? '<button type="button" class="btn" id="zoneBack">남은 도장 찍으러 가기</button>' : '');
+    $$('.pin').forEach(b => {
+      const n = Number(b.dataset.zone);
+      b.setAttribute('aria-pressed', n === zone);
+      b.classList.toggle('done', stamped(n));
+    });
+    $$('#card li').forEach(li => {
+      const n = Number(li.dataset.s);
+      li.classList.toggle('on', stamped(n));
+      li.classList.toggle('fresh', fresh === n);
+    });
+  }
+  function goZone(n, scroll) {
+    zone = n;
+    renderZone();
+    walk2(n);
+    if (scroll && small()) show($('#p2 .map'), 'center');
+  }
+  function useItem(i) {
+    const u = used[zone] = used[zone] || [];
+    if (u.includes(i) || stamped(zone)) return;
+    u.push(i);
+    renderZone(stamped(zone) ? zone : 0);
+    if (zone === 4) { $('#reward').hidden = false; walk2(5); }
+  }
 
-  const VISUAL = {
-    map: {
-      src: 'assets/course.webp',
-      alt: '체험 마당 코스 지도. 입구에서 방애 마당, 불턱, 화로 마당, 불씨 우체국을 거쳐 달집으로 이어지는 한 길',
-      tag: '입구에서 달집 앞까지',
-      cap: '입구에서 불씨 패를 받아 네 구역을 지나 달집 앞에서 마칩니다. 번호를 누르면 불씨가 그곳까지 걸어갑니다.'
-    },
-    scene: {
-      src: 'assets/yard.webp',
-      alt: '저녁 체험 마당. 불쏘시개를 묶는 부스, 돌담 불턱에 앉은 사람들, 귤을 굽는 화로와 달집이 이어진다',
-      tag: '저녁 체험 마당',
-      cap: '오름에는 실제 불을 놓지 않습니다. 행사장 안 화로와 달집에만 실제 불을 씁니다.'
+  const CARDS = [
+    ['정월', '봉성리', '“방애불을 놓는 날이면 마을 사람들은 한데 모여 날콩국에 전병을 부쳐 한 해의 복을 기원”', 'KBS1 「한국의 밥상」 (2017. 2. 2.)'],
+    ['2월 초 또는 3월 초', '서귀포 지역 마을', '“목장에서는 마을에 따라 2월 초 혹은 3월 초에 불을 놓는 이른바 화입(火入)을 하여 진딧물 따위를 방제하였다.”', '디지털서귀포문화대전 「민속」 (한국학중앙연구원, 항목 GC04601615)'],
+    ['3월', '가시리', '“가시리 주민들은 공동목장에서 윤환방목과 방애 놓기, 백중제를 행했다.”', '제민일보 「제주의 마을공동목장사」 27 (2015. 4. 20.), 시기는 「강정효의 한라산이야기」 24 (2013. 3. 24.)의 1977년 3월 사례'],
+    ['초봄', '유수암리', '“소를 올리기 전, 목장에 눈이 녹아 없어지고 건조하며 바람이 없는 날 하루를 잡아 조합원들이 공동으로 진행”', '제민일보 「제주의 마을공동목장사」 3 (2014. 3. 17.)']
+  ];
+
+  /* ---------------- 화면 전환 ---------------- */
+  function route() {
+    const name = ['p1', 'p2'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
+    $$('.panel').forEach(p => { p.hidden = p.id !== name; });
+    $$('[data-nav]').forEach(a => {
+      if (a.dataset.nav === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    stopShow();
+    if (name === 'p1' && !walk1) {
+      walk1 = makeWalker($('#walker1'), $$('#road1 path'), 1700, 980, (lens, total, paths) => {
+        const at = x => { let l = 0; while (l < total && paths[0].getPointAtLength(l).x < x) l += 4; return l; };
+        return [at(110), at(330), at(760), at(1080)];
+      });
+      setStop(0, true);
     }
-  };
-
-  /* 불씨 캐릭터가 점선을 따라 고른 구역까지 걸어간다. at 0은 입구, 1~4는 구역. */
-  let walkFrame;
-  let walkerAt = 0;
-
-  function placeWalker(at) {
-    const legs = $$('#route .leg');
-    const i = Math.min(legs.length - 1, Math.floor(at));
-    const point = legs[i].getPointAtLength(legs[i].getTotalLength() * (at - i));
-    const walker = $('#walker');
-    walker.style.left = point.x / 21 + '%';
-    walker.style.top = point.y / 11.86 + '%';
-    legs.forEach((leg, n) => leg.classList.toggle('done', n < Math.round(at)));
-    walkerAt = at;
-  }
-
-  function walkTo(target) {
-    cancelAnimationFrame(walkFrame);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { placeWalker(target); return; }
-    const from = walkerAt;
-    const time = Math.min(2200, 900 * Math.abs(target - from));
-    if (!time) { placeWalker(target); return; }
-    const walker = $('#walker');
-    walker.classList.add('walking');
-    let start;
-    const step = now => {
-      start ??= now;
-      const p = Math.min(1, (now - start) / time);
-      placeWalker(from + (target - from) * p);
-      if (p < 1) walkFrame = requestAnimationFrame(step);
-      else walker.classList.remove('walking');
-    };
-    walkFrame = requestAnimationFrame(step);
-  }
-
-  function renderZoneChips() {
-    $('#zoneChips').innerHTML = [1, 2, 3, 4].map((n) => {
-      const z = ZONES[n];
-      return '<button type="button" class="zone-chip" data-zone="' + n + '">' +
-        n + ' ' + z.name + '</button>';
-    }).join('');
-  }
-
-  function selectZone(n) {
-    if (!ZONES[n]) return;
-    state.zone = Number(n);
-    $$('[data-zone]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.zone) === state.zone));
-    if (!$('#p2').hidden) walkTo(state.zone);
-    const z = ZONES[state.zone];
-    $('#zoneDetail').innerHTML =
-      '<img class="zd-img" src="assets/zone' + z.num + '.webp" width="900" height="594" alt="">' +
-      '<div class="zd-main">' +
-        '<span class="zd-num">' + z.num + '</span>' +
-        '<div class="zd-title"><p>' + z.sub + '</p><h4>' + z.name + '</h4></div>' +
-        '<span class="zd-cap">' + z.rate + '</span>' +
-      '</div>' +
-      '<p class="zd-desc">' + z.desc + '</p>' +
-      '<div class="zd-tags">' + z.tags.map((t) => '<span>' + t + '</span>').join('') + '</div>' +
-      '<div class="zd-wind"><b>강풍 시</b><span>' + z.wind + '</span></div>';
-  }
-
-  function updateStamps(just) {
-    $$('.stamp').forEach((b) => {
-      const n = Number(b.dataset.stamp);
-      const on = state.stamps.has(n);
-      b.classList.toggle('is-stamped', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      const st = b.querySelector('.stamp-state');
-      if (st) st.textContent = on ? '찍힘' : '눌러서 찍기';
-      if (just === n && on) {
-        b.classList.remove('just');
-        void b.offsetWidth;
-        b.classList.add('just');
-      }
-    });
-    const count = state.stamps.size;
-    const done = count === 3;
-    $('#stampCount').textContent = count + ' / 3';
-    $('#stampDone').hidden = !done;
-    $('#stampReset').hidden = count === 0;
-    $('#stampcard').classList.toggle('complete', done);
-    const unlock = $('#unlock');
-    unlock.dataset.open = done ? 'true' : 'false';
-    $('#unlockTitle').textContent = done ? '달집 투입 안내' : '스탬프 3개를 모으면 열려요';
-    $('#unlockSub').textContent = done
-      ? '불쏘시개를 달집 앞 불씨 함에 맡겨 주세요.'
-      : '완주하면 방애 달력 교환과 불쏘시개 투입 안내가 열립니다.';
-  }
-
-  function setVisual(name) {
-    if (!VISUAL[name]) name = 'map';
-    state.visual = name;
-    const v = VISUAL[name];
-    const frame = $('#visualFrame');
-    frame.dataset.visual = name;
-    const img = $('#visualImg');
-    img.src = v.src;
-    img.alt = v.alt;
-    $('#visualTag').textContent = v.tag;
-    $('#visualCap').textContent = v.cap;
-    $$('#visualToggle button').forEach((b) => {
-      const on = b.dataset.visual === name;
-      b.classList.toggle('is-active', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-  }
-
-  function revealBars() {
-    if (!('IntersectionObserver' in window)) return;
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          observer.unobserve(entry.target);
-        }
-      }
-    });
-    $$('.bar-fill').forEach(bar => observer.observe(bar));
-  }
-
-  function initP2() {
-    renderZoneChips();
-    selectZone(1);
-
-    $('#zoneChips').addEventListener('click', (e) => {
-      const b = e.target.closest('.zone-chip');
-      if (b) selectZone(b.dataset.zone);
-    });
-    $('#pins').addEventListener('click', (e) => {
-      const b = e.target.closest('.pin.num');
-      if (b) selectZone(b.dataset.zone);
-    });
-    $('#stamps').addEventListener('click', (e) => {
-      const b = e.target.closest('.stamp');
-      if (!b) return;
-      const n = Number(b.dataset.stamp);
-      if (state.stamps.has(n)) return;
-      state.stamps.add(n);
-      updateStamps(n);
-    });
-    $('#stampReset').addEventListener('click', () => {
-      state.stamps.clear();
-      updateStamps();
-    });
-    $('#visualToggle').addEventListener('click', (e) => {
-      const b = e.target.closest('button[data-visual]');
-      if (b) setVisual(b.dataset.visual);
-    });
-    updateStamps();
-  }
-
-  /* ---------------- 초기화 ---------------- */
-  function init() {
-    initP1();
-    initP2();
-    revealBars();
-    initScrollMotion();
-
-    const hash = (location.hash || '').replace('#', '');
-    if (hash && panels.some((p) => p.dataset.panel === hash)) {
-      activateTab(hash, { hash: false });
-    } else {
-      activateTab('overview', { hash: false, scroll: false });
+    if (name === 'p2' && !walk2) {
+      walk2 = makeWalker($('#walker2'), $$('#road2 path'), 2100, 1186, lens => {
+        let sum = 0;
+        return [0].concat(lens.map(l => (sum += l)));
+      });
+      goZone(1);
     }
-
-    window.addEventListener('hashchange', () => {
-      const h = (location.hash || '').replace('#', '');
-      activateTab(h || 'overview', { hash: false });
-    });
+    scrollTo(0, 0);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+  $('#walkCard').addEventListener('click', e => {
+    if (e.target.id !== 'walkNext') return;
+    if (stop < 3) { setStop(stop + 1); if (small()) show($('#p1 .map'), 'center'); } else setStep(2, true);
+  });
+  $$('.tag').forEach(b => b.addEventListener('click', () => setStop(Number(b.dataset.stop))));
+  $$('.steps button').forEach(b => b.addEventListener('click', () => setStep(Number(b.dataset.step))));
+  $('[data-go]').addEventListener('click', () => setStep(3, true));
+
+  const input = $('#wishInput');
+  const count = () => { $('#wishCount').textContent = input.value.length; wishError(''); };
+  input.addEventListener('input', count);
+  input.addEventListener('keydown', e => { if (!e.isComposing && e.key === 'Enter') { e.preventDefault(); hangWish(); } });
+  $$('.ideas button').forEach(b => b.addEventListener('click', () => { input.value = b.textContent; count(); }));
+  $('#wishSubmit').addEventListener('click', hangWish);
+
+  $('#playShow').addEventListener('click', play);
+  $$('[data-act]', $('.player')).forEach(b => b.addEventListener('click', () => { stopShow(); setAct(Number(b.dataset.act)); }));
+  $$('#weather button').forEach(b => b.addEventListener('click', () => setWeather(b.dataset.weather)));
+
+  $$('.pin').forEach(b => b.addEventListener('click', () => goZone(Number(b.dataset.zone))));
+  $('#zoneCard').addEventListener('click', e => {
+    const item = e.target.closest('[data-item]');
+    if (item) useItem(Number(item.dataset.item));
+    else if (e.target.id === 'zoneNext') { if (zone < 4) goZone(zone + 1, true); else show($('#reward'), 'start'); }
+    else if (e.target.id === 'zoneBack') goZone([1, 2, 3].find(n => !stamped(n)), true);
+  });
+  $('#cards').innerHTML = CARDS.map(([when, name, quote, src], i) =>
+    '<button type="button" class="post" aria-pressed="false"><span class="face"><span class="crop"><img src="assets/card' + (i + 1) + '.webp" width="800" height="448" alt=""></span><i>' + when + '</i><b>' + name + '</b></span>' +
+    '<span class="face back"><b>' + name + '</b><span>' + quote + '</span><small>' + src + '</small></span></button>').join('');
+  $$('.post').forEach(c => c.addEventListener('click', () => c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true')));
+  $('#again').addEventListener('click', () => {
+    used = {};
+    $('#reward').hidden = true;
+    $$('.post').forEach(c => c.setAttribute('aria-pressed', 'false'));
+    walk2(0, true);
+    goZone(1);
+    scrollTo(0, 0);
+  });
+
+  renderTags();
+  setStep(1);
+  setWeather('normal');
+  addEventListener('hashchange', route);
+  route();
 })();
