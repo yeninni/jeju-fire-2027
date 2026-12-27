@@ -6,29 +6,30 @@
 <meta name="description" content="2027 제주들불축제 아이디어 공모 제안서 1 「들불 연등길」과 제안서 2 「불 곁에 앉는 시간」의 인터랙티브 프로토타입">
 <title>2027 제주들불축제 아이디어 공모 프로토타입</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="styles.css?v=20261226d">
+<link rel="stylesheet" href="fonts/g.css?v=20261227a">
+<link rel="stylesheet" href="styles.css?v=20261227a">
 </head>
 <body>
 
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
-  <filter id="brush" x="-5%" y="-15%" width="110%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="1" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".28" numOctaves="3" seed="9"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3 0 0 0 2.5" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>
 </svg>
 
 <header class="topbar">
   <div class="wrap topbar-in">
     <a class="brand" href="#overview" data-tab="overview">
-      <img src="assets/favicon.svg" width="38" height="38" alt="">
+      <img src="assets/mascot.webp" width="33" height="42" alt="">
       2027 제주들불축제
     </a>
     <nav class="tabs" aria-label="제안서 전환">
       <button class="tab is-active" data-tab="overview">
-        <svg viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3Z"/></svg>개요
+        개요
       </button>
       <button class="tab" data-tab="p1">
-        <svg viewBox="0 0 24 24"><path d="m1 20 9-15 5 9 3-5 5 11ZM7 10l3 2 3-2"/><circle cx="18" cy="4" r="2"/></svg>제안서 1
+        제안서 1
       </button>
       <button class="tab" data-tab="p2">
-        <svg viewBox="0 0 24 24"><path d="M10 2c6 3 10 9 9 14s-12 9-14 0q-1-4 2-8l2 4q3-4 1-10ZM10 21q-2-3 2-7 4 4 2 7"/></svg>제안서 2
+        제안서 2
       </button>
     </nav>
   </div>
@@ -302,9 +303,6 @@
 
       <div class="unlock" id="unlock" aria-live="polite" data-open="false">
         <div class="unlock-head">
-          <span class="lock-ic" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="3" fill="#F7D9C7" stroke="#143F49" stroke-width="1.7"/><path d="M8.2 10.5V8.3a3.8 3.8 0 0 1 7.6 0v2.2" fill="none" stroke="#143F49" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="15.2" r="1.5" fill="#1F2429"/></svg>
-          </span>
           <div><b id="unlockTitle">스탬프 3개를 모으면 열려요</b><small id="unlockSub">완주하면 방애 달력 교환과 불쏘시개 투입 안내가 열립니다.</small></div>
         </div>
         <img class="unlock-ember" src="assets/mascot.webp" width="446" height="566" alt="">
@@ -431,6 +429,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=20261226d"></script>
+<script src="app.js?v=20261227a"></script>
 </body>
 </html>

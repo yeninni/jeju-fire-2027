@@ -401,29 +401,6 @@ blockquote { line-height:1.85; font-size:16.5px; margin-bottom:24px }
 body { background:var(--cream) url(assets/paper.webp) }
 .topbar { background:var(--cream) url(assets/paper.webp); border:0; box-shadow:inset 0 -3px var(--ink),inset 0 -13px #149883,inset 0 -16px var(--ink); padding-bottom:16px }
 .topbar-in { min-height:74px }
-.tab,.go,.seg-toggle button,.zone-chip,.scr-btn,.wish-chip,.badge,.pk-no {
-  position:relative; isolation:isolate; border:0; background:none; font-weight:800; color:var(--ink); transition:translate .15s;
-}
-.pin.num { isolation:isolate; border:0; background:none }
-:is(.tab,.go,.seg-toggle button,.zone-chip,.scr-btn,.wish-chip,.badge,.pk-no,.pin.num)::before {
-  content:""; position:absolute; inset:0; z-index:-1; border:2.5px solid var(--ink); border-radius:15px;
-  background:var(--fill,#fffdf5); box-shadow:0 var(--lift,4px) 0 var(--ink); filter:url(#brush); transition:background .2s,box-shadow .15s;
-}
-.tab,.seg-toggle button,.zone-chip { --fill:#c9eaf8 }
-:is(.tab,.seg-toggle button,.zone-chip):not(.is-active,[aria-pressed=true]):hover { --fill:#fff0b8 }
-.tab.is-active,.seg-toggle .is-active,.zone-chip[aria-pressed=true] { --fill:#0e7f6c; --lift:0px; background:none; color:#fffdf0; translate:0 3px }
-.go,.scr-btn { --fill:#0e7f6c; color:#fffdf0 }
-.go { padding:11px 20px; font-size:16px }
-.proposal:hover .go,.scr-btn:hover { --fill:#17608f; background:none }
-:is(.tab,.seg-toggle button,.zone-chip,.scr-btn,.wish-chip,.pin.num):active { --lift:0px; translate:0 4px }
-.badge,.pk-no,.wish-chip { --lift:0px }
-.badge::before,.pk-no::before,.wish-chip::before { border-width:2px; border-radius:11px }
-.pk-no { --fill:#c9eaf8 } .pk-no.sage { --fill:#ddf0b4 }
-.wish-chip:hover { --fill:#fff0b8; background:none }
-.pin.num::before { border-radius:50% }
-.pin.num { --fill:#fffdf5 }
-.pin.num[aria-pressed=true] { --fill:#f28a1e; background:none; outline:0; color:var(--ink) }
-.pin.word { border:2px solid var(--ink) }
 .tabs { gap:12px } .seg-toggle,.zone-chips { gap:10px }
 
 .proposal,.rules3 article,.stampcard,.rec-card,.tl-track,.ticket { border:2.5px solid var(--ink) }
@@ -466,7 +443,6 @@ body { background:var(--cream) url(assets/paper.webp) }
 .spot,.play-btn { position:relative; isolation:isolate; font-weight:800; transition:translate .15s }
 .spot { position:absolute; transform:translate(-50%,-50%); padding:5px 12px; font-size:15px; line-height:1.3; white-space:nowrap }
 .spot small { font-size:12.5px; font-weight:700 }
-.spot::before,.play-btn::before { content:""; position:absolute; inset:0; z-index:-1; border:2px solid var(--ink); border-radius:12px; background:var(--fill,#fffdf5); box-shadow:0 3px 0 var(--ink); filter:url(#brush); transition:background .2s }
 .spot:hover { --fill:#fff0b8 } .spot[aria-pressed=true] { --fill:#ffc862 }
 .play-btn { --fill:#0e7f6c; color:#fffdf0; padding:9px 20px; font-size:15.5px } .play-btn:hover { --fill:#17608f }
 .spot-detail { margin-top:14px; min-height:228px }
@@ -506,6 +482,84 @@ body { background:var(--cream) url(assets/paper.webp) }
 .rec-card img { display:block; width:calc(100% + 24px); max-width:none; height:auto; margin:-12px -12px 16px }
 .stage-tag { border-width:2px }
 
+/* ============================================================
+   물감 자국: 테두리와 그림자 대신 assets/ui 의 붓 자국을 늘려 쓴다
+   ============================================================ */
+body { font-family:'Gowun Dodum','NanumSquareNeo','Apple SD Gothic Neo',sans-serif; font-weight:400; font-synthesis:none; letter-spacing:-.02em }
+h2,h3,h4,b,strong,button,.brand,.badge,.pk-no,.pk-tag,.sec-kicker,.sc-t,.chart-k,.cmp th,.wx-list dt,.zd-title p,.zd-cap,.bar-lab span,.sc-k,.footer-in,.tags-on li { font-family:'Gowun Batang','NanumSquareNeo',serif; font-weight:700!important }
+h2,h3,h4,.panel-title,.rules-head h3,.tl-head h3,.copy strong,.rules3 h3,.sc-t,.zd-title h4,.unlock-head b,.brand { letter-spacing:-.045em }
+button small,.tl-seg i,.copy>span:not(.badge,.go) { font-family:'Gowun Dodum',sans-serif; font-weight:400 }
+.hero h1,.hero .eyebrow,.hero p,.speech,.speech strong { font-family:'NanumSquareNeo',sans-serif }
+
+.tab,.go,.seg-toggle button,.zone-chip,.scr-btn,.wish-chip,.play-btn,.spot,.tl-seg,.pin { position:relative; isolation:isolate; border:0; background:none; color:var(--ink); transition:translate .15s }
+.spot,.pin { position:absolute }
+:is(.tab,.go,.seg-toggle button,.zone-chip,.scr-btn,.play-btn,.spot,.tl-seg)::before {
+  content:""; position:absolute; inset:var(--out,-3px -5px); z-index:-1; border:solid transparent; border-width:18px 40px 18px 26px; border-image:var(--b) 40 100 40 60 fill/18px 40px 18px 26px stretch; transition:opacity .2s }
+.tab,.seg-toggle button,.zone-chip { --b:url(assets/ui/off1.webp) }
+:is(.tab,.seg-toggle button,.zone-chip):nth-child(3n+2) { --b:url(assets/ui/off2.webp) } :is(.tab,.seg-toggle button,.zone-chip):nth-child(3n) { --b:url(assets/ui/off3.webp) }
+:is(.tab,.seg-toggle button,.zone-chip):hover { --b:url(assets/ui/hov1.webp) }
+:is(.tab.is-active,.seg-toggle .is-active,.zone-chip[aria-pressed=true]) { --b:url(assets/ui/on1.webp); background:none; color:#3d2508 }
+:is(.tab.is-active,.seg-toggle .is-active,.zone-chip[aria-pressed=true]):nth-child(3n+2) { --b:url(assets/ui/on2.webp) } :is(.tab.is-active,.seg-toggle .is-active,.zone-chip[aria-pressed=true]):nth-child(3n) { --b:url(assets/ui/on3.webp) }
+.tab { padding:9px 24px } .tab:not(.is-active,:hover)::before { opacity:0 }
+.seg-toggle button,.zone-chip { padding:9px 19px; font-size:16px } .tabs,.seg-toggle,.zone-chips { gap:10px }
+.go,.scr-btn,.play-btn { --b:url(assets/ui/go1.webp); color:#fffdf0; font-size:17px } .go { padding:10px 26px 10px 20px } .play-btn { padding:9px 26px }
+:is(.scr-btn,.play-btn):hover,.proposal:hover .go { --b:url(assets/ui/goh1.webp); background:none; color:#fffdf0 }
+.scr-btn { padding:13px 16px } .go svg { stroke-width:2 }
+:is(.tab,.seg-toggle button,.zone-chip,.scr-btn,.play-btn,.tl-seg):active { translate:0 2px }
+.wish-chip { padding:4px 2px 7px; margin-right:12px; font-size:14.5px; background:url(assets/ui/under.webp) 0 100%/100% 7px no-repeat } .wish-chip:hover { background:url(assets/ui/under.webp) 0 100%/100% 14px no-repeat }
+.badge,.pk-no { padding:0; border:0; background:none; color:#b8480f; font-size:16px }
+.pk-tag { color:var(--ink-soft) }
+
+.spot { --b:url(assets/ui/lab1.webp); padding:5px 14px } .spot:hover,.spot[aria-pressed=true] { --b:url(assets/ui/labon1.webp) }
+.spot::before { inset:-5px -7px; border:0; background:var(--b) 50%/100% 100% no-repeat }
+.zone-chip { padding:9px 13px; font-size:15.5px }
+.field::before { border-width:20px; border-image-width:20px }
+.pin.num,.flow-n,.zd-num,.uf-n,.sc-done-ic { border:0!important; border-radius:0; background:url(assets/ui/b-w.webp) 50%/100% 100% no-repeat; font-family:'Gowun Batang',serif }
+.pin.num { width:52px; height:52px } .pin.num:hover { background-image:url(assets/ui/b-y.webp) } .pin.num[aria-pressed=true] { background-image:url(assets/ui/b-o.webp); outline:0; color:#3d2508 }
+.flow-n,.uf-n { background:url(assets/ui/b-y.webp) 50%/100% 100% no-repeat!important } .zd-num { background:url(assets/ui/b-g.webp) 50%/100% 100% no-repeat!important } .sc-done-ic { background:url(assets/ui/b-d.webp) 50%/100% 100% no-repeat!important }
+.pin.word { border:0; padding:3px 12px; background:url(assets/ui/lab1.webp) 50%/100% 100% no-repeat; font-family:'Gowun Batang',serif }
+
+/* 그림은 가장자리가 번진 채로 둔다 */
+.stage,.rack,.proposal img,.rules3 img { border:0!important; border-radius:12px; -webkit-mask-box-image:url(assets/ui/mask.webp) 48 fill/26px stretch; mask-border:url(assets/ui/mask.webp) 48 fill/26px stretch }
+.rack img { border:0; border-radius:0 } .stage::after { display:none }
+.stage-tag { border:0; border-radius:0; padding:5px 16px; font-family:'Gowun Batang',serif; background:url(assets/ui/lab1.webp) 50%/100% 100% no-repeat; top:20px; right:20px }
+.stage-note { border:0; padding:0; color:var(--ink-soft); min-height:54px }
+
+/* 막 버튼 */
+.p1-grid .tl-track { border:0; border-radius:0; overflow:visible; gap:8px }
+.p1-grid .tl-seg { background:none; border:0; padding:11px 0; --out:-2px -3px }
+.p1-grid .s1 { --b:url(assets/ui/y1.webp) } .p1-grid .s2 { --b:url(assets/ui/g1.webp) } .p1-grid .s3 { --b:url(assets/ui/o1.webp) }
+.p1-grid .tl-seg:hover { filter:none; background:none } .p1-grid .tl-seg[aria-pressed=true] { background:none; color:#2c2208 }
+.p1-grid .s1[aria-pressed=true] { --b:url(assets/ui/yy1.webp) } .p1-grid .s2[aria-pressed=true] { --b:url(assets/ui/gg1.webp) } .p1-grid .s3[aria-pressed=true] { --b:url(assets/ui/oo1.webp) }
+.tl-seg b { font-size:17.5px }
+
+/* 종이 */
+.topbar { box-shadow:none; padding-bottom:9px } .topbar::after { content:""; position:absolute; inset:auto 0 0; height:9px; background:url(assets/ui/line.webp) 50%/max(100%,900px) 100% }
+.brand img { width:33px; height:42px }
+.stampcard,.proposal,.field,.speech { border:0; border-radius:0; background:none; box-shadow:none; position:relative; isolation:isolate }
+:is(.stampcard,.proposal,.field)::before { content:""; position:absolute; inset:-6px; z-index:-1; border:30px solid transparent; border-image:var(--p,url(assets/ui/paper.webp)) 60 fill/30px stretch }
+.proposal { --p:url(assets/ui/sky.webp); padding:14px; overflow:visible } .proposal:last-child { --p:url(assets/ui/leaf.webp); background:none }
+.field { padding:13px 18px 11px } .field:focus-within { box-shadow:none; --p:url(assets/ui/labon1.webp) } .field:focus-within::before { border-image:url(assets/ui/paper.webp) 60 fill/30px stretch; filter:drop-shadow(0 0 3px #e8a33a) }
+.field-count { right:18px; bottom:11px }
+.speech { background:#fffdf5; border-radius:58% 42% 52% 48%/60% 54% 46% 40%; padding:16px 30px } .speech::before { border:0; left:-2px; top:52%; transform:rotate(38deg) skew(14deg,14deg); width:16px; height:16px }
+.rules3 article,.rec-card { border:0; border-radius:0; background:none; overflow:visible } .rules3 article>div { padding:14px 6px 0 }
+.rec-card { background:#fffefa; padding:12px 14px 20px; box-shadow:0 2px 9px #5a4a2a2e; rotate:-.7deg } .rec-card:nth-child(2) { rotate:.5deg; margin-top:9px } .rec-card:nth-child(3) { rotate:-.3deg; margin-top:3px } .rec-card:nth-child(4) { rotate:.8deg; margin-top:11px }
+.rec-card img { width:100%; margin:0 0 12px } .rec-card>:not(img) { margin-inline:6px }
+.rec-when { background:none; padding:0; color:#c1500f; font:400 27px/1.1 'Nanum Pen Script',cursive; letter-spacing:0 }
+.rec-card h3 { margin-block:8px 8px } .rec-src { border-color:#cdbf9f }
+.flowbar { border:0; padding-block:14px } .path-note { border-top:0; padding-top:0 }
+.stat { border:0; padding-left:0 } .stat b { font-size:33px; color:var(--ink); background:url(assets/ui/under.webp) 0 92%/118px 11px no-repeat }
+.wx-list div { border-top:1.5px dashed #b9cdbd } .zd-wind,.capacity { border-top:1.5px dashed #b9cdbd }
+.bar-track { border:0; border-radius:0; overflow:visible; height:17px; background:url(assets/ui/bar-t.webp) 0/100% 100% }
+.bar-fill,.bar-fill.sage,.bar-fill.sage-deep,.bar-fill.mist { border-radius:0; background:url(assets/ui/bar-b.webp) 0/100% 100% } .bar-fill.terra { background-image:url(assets/ui/bar-o.webp) } .bar-fill.sand { background-image:url(assets/ui/bar-s.webp) }
+.cmp thead th { border-bottom:1.5px solid #6d8a80 }
+.stamp-ring { border:1.8px dashed #a9ab98; background:#f3efdf; font-family:'Gowun Batang',serif }
+.is-stamped .stamp-ring,.is-stamped:nth-child(2) .stamp-ring { border:5px double; background:none; filter:url(#ink) } .stamp:hover .stamp-ring { background-color:transparent }
+.sc-foot { border-top:1.5px dashed #cdbf9f }
+.stamp-band::after { background:url(assets/edge-sea.webp) 50% 100%/max(100%,1380px) 100%; mask:none; height:110px }
+.calendar-block { margin-top:180px } .footer { border-top:0 }
+.tags-on li { font-family:'Nanum Pen Script',cursive; font-weight:400!important; font-size:clamp(15px,5cqw,24px); line-height:1.12; letter-spacing:0 }
+
 @media(max-width:1150px) {
   .wrap { width:92% }
   .proposals { gap:16px }
@@ -524,7 +578,7 @@ body { background:var(--cream) url(assets/paper.webp) }
   .proposals,.p1-grid,.p2-top,.stamp-col,.budget-grid { grid-template-columns:100%; gap:34px }
   .proposals { gap:18px }
   .proposal { grid-template-columns:40% 1fr }
-  .proposal img { position:absolute; inset:0; width:40% }
+  .proposal img { position:absolute; inset:12px auto 12px 12px; width:38%; height:calc(100% - 24px) }
   .proposal { position:relative }
   .copy { grid-column:2; padding:24px }
   .tab { padding:9px 14px }
@@ -536,7 +590,7 @@ body { background:var(--cream) url(assets/paper.webp) }
   .visual-bar { display:flex; justify-content:center }
   .rules3 { grid-template-columns:1fr; gap:14px }
   .rules3 article { display:grid; grid-template-columns:38% 1fr }
-  .rules3 img { height:100%; aspect-ratio:auto; min-height:0; border:0; border-right:1px solid }
+  .rules3 img { height:100%; aspect-ratio:auto; min-height:0 }
   .rules3 article:last-child img { object-position:64% }
   .rules3 article>div { padding:16px 18px }
   .rules3 h3 { font-size:20px }
@@ -549,7 +603,7 @@ body { background:var(--cream) url(assets/paper.webp) }
   .wrap { width:90% }
   .topbar-in { min-height:0; flex-direction:column; gap:10px; padding:11px 0 }
   .brand { font-size:17px; gap:7px }
-  .brand img { width:28px; height:28px }
+  .brand img { width:24px; height:31px }
   .tabs { width:100%; justify-content:center }
   .tab { padding:7px 3vw; font-size:14.5px; gap:5px }
   .tab svg { width:16px }
@@ -563,16 +617,15 @@ body { background:var(--cream) url(assets/paper.webp) }
   .eyebrow { justify-content:center; font-size:13.5px; gap:9px }
   .eyebrow::after,.eyebrow::before { content:""; width:23px; height:2px; background:#0f3340 }
   .proposals { margin-top:18px; gap:14px }
-  .proposal { border-radius:20px }
   .copy { font-size:clamp(11px,3.15vw,15px); padding:4vw 3vw 4vw 4vw }
   .copy strong { font-size:clamp(16px,4.6vw,23px); margin:6px 0 3px }
-  .badge { font-size:12px; padding:2px 9px }
-  .go { font-size:13.5px; padding:5px 11px; margin-top:10px; gap:8px }
+  .badge { font-size:13px }
+  .go { font-size:14px; padding:6px 18px 6px 14px; margin-top:10px; gap:8px }
   .go svg { width:16px }
   .wave { margin-top:130px; padding-block:14px 44px }
   .wave::before { height:96px; background-size:900px 100% }
   .stamp-band::before { height:76px }
-  .stamp-band::after { height:40px }
+  .stamp-band::after { height:70px; background-size:900px 100% }
   .tabs { gap:8px }
   .topbar-in { padding:10px 0 8px }
   .wave-ember { bottom:calc(100% - 34px) }
@@ -587,7 +640,7 @@ body { background:var(--cream) url(assets/paper.webp) }
   .flow-link { display:none }
   .p1-grid { margin-top:26px }
   .seg-toggle,.zone-chips { gap:4px; width:100% }
-  .seg-toggle button,.zone-chip { padding:10px 2px; font-size:clamp(11px,3.1vw,14px); flex:auto }
+  .seg-toggle button,.zone-chip { padding:10px 6px; font-size:clamp(11px,3.1vw,14px); flex:auto }
   .tl-total { font-size:13.5px; margin-top:16px }
   .tl-seg,.tl-seg b { font-size:13.5px }
   .stage { border-radius:16px }
@@ -596,17 +649,17 @@ body { background:var(--cream) url(assets/paper.webp) }
   .stage-tag { right:8px }
   .stage-note,.wx-note { font-size:14.5px; min-height:0 }
   .stat-grid { gap:22px 12px }
-  .stat { padding-left:10px; font-size:13.5px }
+  .stat { font-size:14px }
   .stat b { font-size:23px }
   .safety-strip div { margin-bottom:10px }
-  .pin.num { width:36px; height:36px; font-size:16px }
+  .pin.num { width:40px; height:40px; font-size:16px }
   .pin.word { font-size:11.5px; padding:1px 6px }
   .visual-cap,.capacity { font-size:13.5px }
   .zd-desc { font-size:15px }
   .stampcard { padding:16px }
   .stamp-ring { font-size:11.5px }
   .sc-foot-note { margin:0 }
-  .calendar-block { margin-top:82px }
+  .calendar-block { margin-top:120px } .rec-card { rotate:none!important; margin-top:0!important }
   .rec-grid { grid-template-columns:1fr; margin:22px 0 }
   .chart-head b { font-size:18px }
   .chart-head>div { flex-wrap:wrap }
